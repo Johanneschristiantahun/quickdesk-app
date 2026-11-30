@@ -1,10 +1,50 @@
 // frontend/src/context/TicketContext.jsx
-// Provider Context untuk pengelolaan daftar tiket, penugasan teknisi spesialis, SLA, dan feedback CSAT.
+// Provider Context untuk pengelolaan daftar tiket terintegrasi REST API Express dan database SQLite.
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { INITIAL_TICKETS, SLA_MATRIX, IT_SPECIALISTS } from '../data/mockData';
+import { useAuth } from './AuthContext';
+import {
+  apiFetchTickets,
+  apiCreateTicket,
+  apiUpdateTicketStatus,
+  apiSubmitFeedback
+} from '../services/api';
 
 const TicketContext = createContext();
+
+// [Normalisasi Data Tiket API Backend ke Format Frontend]
+export function normalizeApiTicket(t) {
+  if (!t) return t;
+  const rawStatus = String(t.status || '').toLowerCase();
+  const statusMap = {
+    open: 'OPEN',
+    'in progress': 'IN_PROGRESS',
+    in_progress: 'IN_PROGRESS',
+    resolved: 'RESOLVED',
+    closed: 'RESOLVED'
+  };
+  return {
+    ...t,
+    id: typeof t.id === 'number' ? `TCK-${t.id}` : String(t.id),
+    rawId: t.id,
+    title: t.title || '',
+    category: t.category || 'Hardware',
+    priority: String(t.priority || 'MEDIUM').toUpperCase(),
+    status: statusMap[rawStatus] || String(t.status || 'OPEN').toUpperCase(),
+    description: t.description || '',
+    authorUsername: t.authorUsername || t.requester_username || 'user',
+    authorName: t.authorName || t.requester_name || 'Mahasiswa Kampus',
+    createdAt: t.createdAt || t.created_at || '',
+    resolvedAt: t.resolvedAt || t.resolved_at || null,
+    estimatedSla: t.estimatedSla || t.estimated_sla || '24 Jam',
+    assignedTo: t.assignedTo || t.assigned_name || 'Hendra Wijaya',
+    assignedRole: t.assignedRole || t.assigned_role || 'Hardware Specialist',
+    rating: t.rating ?? null,
+    satisfaction: t.satisfaction ?? null,
+    feedbackText: t.feedbackText ?? t.feedback_text ?? null
+  };
+}
 
 // [Normalisasi & Sanitasi Tiket]
 // Memastikan tiket perangkat keras fisik atau ulasan lama yang tidak konsisten tetap terkategori dengan benar.
@@ -35,7 +75,6 @@ const sanitizeTickets = (list) => {
       };
     }
 
-    // Normalisasi Ulasan & Rating: sinkronkan jika ada rating tinggi (>= 4) dengan teks "Tidak puas"
     const feedbackLower = (updated.feedbackText || '').toLowerCase();
     if (updated.rating >= 4 && feedbackLower.includes('tidak puas')) {
       updated = {
@@ -50,6 +89,8 @@ const sanitizeTickets = (list) => {
 };
 
 export function TicketProvider({ children }) {
+  const { currentUser } = useAuth();
+
   // 1. STATE DAFTAR TIKET: Inisialisasi dari localStorage (tersanitasi) atau fallback ke INITIAL_TICKETS
   const [tickets, setTickets] = useState(() => {
     const saved = localStorage.getItem('quickdesk_tickets_db');
@@ -66,6 +107,27 @@ export function TicketProvider({ children }) {
 
   // 2. STATE TIKET TERBARU: Untuk memberikan efek highlight pada tiket yang baru saja disubmit
   const [latestSubmittedTicket, setLatestSubmittedTicket] = useState(null);
+
+  // [Fungsi Refresh Tiket dari Backend REST API]
+  // Mengambil daftar tiket terbaru langsung dari SQLite backend via GET /api/tickets.
+  const refreshTickets = useCallback(async () => {
+    try {
+      const res = await apiFetchTickets();
+      if (res.success && Array.isArray(res.tickets) && res.tickets.length > 0) {
+        const normalized = res.tickets.map(normalizeApiTicket);
+        const sanitized = sanitizeTickets(normalized);
+        setTickets(sanitized);
+        localStorage.setItem('quickdesk_tickets_db', JSON.stringify(sanitized));
+      }
+    } catch (err) {
+      console.warn('[TicketContext] Menggunakan data cache lokal:', err);
+    }
+  }, []);
+
+  // Ambil data terbaru saat provider mount atau saat pengguna login berganti
+  useEffect(() => {
+    refreshTickets();
+  }, [currentUser, refreshTickets]);
 
   // 3. PERSISTENSI OTOMATIS: Sinkronisasi setiap ada mutasi pada array tiket
   useEffect(() => {
@@ -96,56 +158,73 @@ export function TicketProvider({ children }) {
     return { name: 'Siti Rahma', role: 'Software & Account Support' };
   };
 
-  // [Pembuat Tiket Baru]
-  // Menyusun objek tiket lengkap dengan nomor ID, teknisi, dan estimasi SLA lalu menyimpannya ke state global.
-  const addTicket = (formData, currentUser) => {
-    // Generate ID tiket berurutan (Contoh: TCK-107)
-    const nextNum = 100 + tickets.length + 1;
-    const newId = `TCK-${nextNum}`;
-
-    // Format waktu pembuatan tiket (YYYY-MM-DD HH:mm)
-    const now = new Date();
-    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-      now.getDate()
-    ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes()
-    ).padStart(2, '0')}`;
-
-    // Tentukan estimasi SLA berdasarkan Urgency / Priority
+  // [Pembuat Tiket Baru dengan Sinkronisasi REST API]
+  // Mengirim laporan baru ke POST /api/tickets di backend Express, lalu menyimpannya ke state lokal.
+  const addTicket = async (formData, user) => {
+    const userToUse = user || currentUser;
     const priorityKey = (formData.priority || 'MEDIUM').toUpperCase();
     const slaInfo = SLA_MATRIX[priorityKey] || SLA_MATRIX.MEDIUM;
-
-    // Alokasi awal teknisi spesialis berdasarkan kategori
     const assignedSpec = getSpecialistByCategory(formData.category);
 
-    // Objek tiket lengkap
-    const newTicket = {
-      id: newId,
+    const payload = {
       title: formData.title.trim(),
       category: formData.category,
       priority: priorityKey,
-      status: 'OPEN', // Tiket baru selalu berstatus OPEN secara default
       description: formData.description.trim(),
-      authorUsername: currentUser?.username || 'user',
-      authorName: currentUser?.name || 'Mahasiswa Kampus',
-      createdAt: dateStr,
-      estimatedSla: slaInfo.targetHours,
-      assignedTo: assignedSpec.name,
-      assignedRole: assignedSpec.role,
-      rating: null,
-      satisfaction: null,
-      feedbackText: null
+      estimated_sla: slaInfo.targetHours,
+      assigned_name: assignedSpec.name,
+      assigned_role: assignedSpec.role
     };
 
-    // Immutability: letakkan tiket baru di urutan paling atas array
-    setTickets((prev) => [newTicket, ...prev]);
-    setLatestSubmittedTicket(newTicket);
-    return newTicket;
+    let createdTicket = null;
+    try {
+      const res = await apiCreateTicket(payload);
+      if (res.success && res.ticket) {
+        createdTicket = normalizeApiTicket({
+          ...res.ticket,
+          requester_username: userToUse?.username || 'user',
+          requester_name: userToUse?.name || userToUse?.full_name || 'Mahasiswa Kampus'
+        });
+      }
+    } catch (err) {
+      console.warn('[TicketContext] Offline fallback add ticket:', err);
+    }
+
+    if (!createdTicket) {
+      const nextNum = 100 + tickets.length + 1;
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+        now.getDate()
+      ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(
+        now.getMinutes()
+      ).padStart(2, '0')}`;
+
+      createdTicket = {
+        id: `TCK-${nextNum}`,
+        title: formData.title.trim(),
+        category: formData.category,
+        priority: priorityKey,
+        status: 'OPEN',
+        description: formData.description.trim(),
+        authorUsername: userToUse?.username || 'user',
+        authorName: userToUse?.name || userToUse?.full_name || 'Mahasiswa Kampus',
+        createdAt: dateStr,
+        estimatedSla: slaInfo.targetHours,
+        assignedTo: assignedSpec.name,
+        assignedRole: assignedSpec.role,
+        rating: null,
+        satisfaction: null,
+        feedbackText: null
+      };
+    }
+
+    setTickets((prev) => [createdTicket, ...prev]);
+    setLatestSubmittedTicket(createdTicket);
+    return createdTicket;
   };
 
-  // [Pembaru Status Tiket]
-  // Mengubah status penanganan tiket dan mencatat waktu penyelesaian saat status menjadi Resolved.
-  const updateTicketStatus = (ticketId, newStatus) => {
+  // [Pembaru Status Tiket dengan Sinkronisasi REST API]
+  const updateTicketStatus = async (ticketId, newStatus) => {
     const statusUpper = newStatus.toUpperCase();
     const now = new Date();
     const resolvedTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -166,14 +245,18 @@ export function TicketProvider({ children }) {
         return t;
       })
     );
+
+    try {
+      const numericId = String(ticketId).replace(/\D/g, '');
+      if (numericId) {
+        const apiStatus = statusUpper === 'RESOLVED' ? 'Resolved' : statusUpper === 'IN_PROGRESS' ? 'In Progress' : 'Open';
+        await apiUpdateTicketStatus(numericId, apiStatus);
+      }
+    } catch (e) {
+      console.warn('[TicketContext] Gagal update status ke server:', e);
+    }
   };
 
-  /**
-   * Fungsi Menugaskan / Mengubah Teknisi IT Support (Role-based Assignment)
-   * @param {string} ticketId
-   * @param {string} technicianName
-   * @param {string} technicianRole
-   */
   const assignTechnician = (ticketId, technicianName, technicianRole) => {
     setTickets((prev) =>
       prev.map((t) =>
@@ -184,9 +267,8 @@ export function TicketProvider({ children }) {
     );
   };
 
-  // [Penyimpan Feedback CSAT]
-  // Menyimpan rating bintang dan ulasan tertulis dari pelapor ke tiket terkait.
-  const submitFeedback = (ticketId, reviewData) => {
+  // [Penyimpan Feedback CSAT dengan Sinkronisasi REST API]
+  const submitFeedback = async (ticketId, reviewData) => {
     setTickets((prev) =>
       prev.map((t) =>
         t.id === ticketId
@@ -199,6 +281,15 @@ export function TicketProvider({ children }) {
           : t
       )
     );
+
+    try {
+      const numericId = String(ticketId).replace(/\D/g, '');
+      if (numericId) {
+        await apiSubmitFeedback(numericId, reviewData.rating, reviewData.feedbackText);
+      }
+    } catch (e) {
+      console.warn('[TicketContext] Gagal submit feedback ke server:', e);
+    }
   };
 
   return (
@@ -206,6 +297,7 @@ export function TicketProvider({ children }) {
       value={{
         tickets,
         latestSubmittedTicket,
+        refreshTickets,
         addTicket,
         updateTicketStatus,
         assignTechnician,

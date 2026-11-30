@@ -315,15 +315,31 @@ def create_image_drawing_p(rid, cx, cy, doc_id, name):
     
     return p
 
-EVIDENCE_MAP = {
-    "A2": ("Screenshot 1.jpeg", "media/image_A2.jpeg", "rId101", 101),
-    "B3": ("Struktur Monorepo Bersih.png", "media/image_B3.png", "rId102", 102),
-    "C1": ("Pengujian Otomatis.png", "media/image_C1.png", "rId103", 103),
-    "C2": ("Keamanan Auth JWT.png", "media/image_C2.png", "rId104", 104),
-    "C3": ("Screenshot 2.jpeg", "media/image_C3.jpeg", "rId105", 105),
-    "D2": ("Screenshot 3.jpeg", "media/image_D2.jpeg", "rId106", 106),
-    "E2": ("quickdesk_architecture.png", "media/image_E2.png", "rId107", 107)
+ALL_EVIDENCE_SPECS = {
+    "A1": (["Bukti_A1_Web_Mobile_Sync.png", "Bukti_A1_Web_Mobile_Sync_Hp.jpg", "Screenshot A1.png", "Screenshot A1.jpeg"], "media/image_A1.png", "rId113", 113),
+    "A2": (["Screenshot 1.jpeg", "Bukti_A2.png"], "media/image_A2.jpeg", "rId101", 101),
+    "A3": (["Bukti_A3_Error_Handling.png", "Screenshot A3.png"], "media/image_A3.png", "rId108", 108),
+    "B1": (["Bukti_B1_React_Components.png", "Screenshot B1.png"], "media/image_B1.png", "rId109", 109),
+    "B2": (["Bukti_B2_REST_API.png", "Screenshot B2.png"], "media/image_B2.png", "rId110", 110),
+    "B3": (["Struktur Monorepo Bersih.png", "Bukti_B3.png"], "media/image_B3.png", "rId102", 102),
+    "C1": (["Pengujian Otomatis.png", "Bukti_C1.png"], "media/image_C1.png", "rId103", 103),
+    "C2": (["Keamanan Auth JWT.png", "Bukti_C2.png"], "media/image_C2.png", "rId104", 104),
+    "C3": (["Screenshot 2.jpeg", "Bukti_C3.png"], "media/image_C3.jpeg", "rId105", 105),
+    "D1": (["Bukti_D1_Live_App.png", "Bukti_A1_Web_Mobile_Sync_Laptop.png", "Screenshot D1.png", "Screenshot D1.jpeg"], "media/image_D1.png", "rId114", 114),
+    "D2": (["Screenshot 3.jpeg", "Bukti_D2.png"], "media/image_D2.jpeg", "rId106", 106),
+    "E1": (["Bukti_E1_Demo_Flow.png", "Screenshot E1.png"], "media/image_E1.png", "rId111", 111),
+    "E2": (["quickdesk_architecture.png", "Bukti_E2.png"], "media/image_E2.png", "rId107", 107),
+    "E3": (["Bukti_E3_QA_Defense.png", "Screenshot E3.png"], "media/image_E3.png", "rId112", 112)
 }
+
+def resolve_evidence_map(evid_dir):
+    ev_map = {}
+    for code, (fnames, zip_target, rid, doc_id) in ALL_EVIDENCE_SPECS.items():
+        for fn in fnames:
+            if os.path.exists(os.path.join(evid_dir, fn)):
+                ev_map[code] = (fn, zip_target, rid, doc_id)
+                break
+    return ev_map
 
 CRITERIA_DATA = [
     # Section A
@@ -549,7 +565,7 @@ CRITERIA_DATA = [
     }
 ]
 
-def build_document(evid_dir):
+def build_document(evid_dir, ev_map):
     root = ET.Element(wtag("document"))
     body = ET.SubElement(root, wtag("body"))
     
@@ -609,8 +625,8 @@ def build_document(evid_dir):
             body.append(create_p([create_run(para_text, size_pt=11)], space_before=30, space_after=80, line_spacing=276))
             
         code = item["code"]
-        if code in EVIDENCE_MAP:
-            src_fname, zip_target, rid, doc_id = EVIDENCE_MAP[code]
+        if code in ev_map:
+            src_fname, zip_target, rid, doc_id = ev_map[code]
             img_path = os.path.join(evid_dir, src_fname)
             fmt, w_px, h_px = get_image_info(img_path)
             cx, cy = calc_emu(w_px, h_px)
@@ -654,8 +670,11 @@ def main():
     for f in os.listdir(evid_dir):
         shutil.copy2(os.path.join(evid_dir, f), os.path.join(docs_evid_dir, f))
     
+    ev_map = resolve_evidence_map(evid_dir)
+    print(f"Resolved evidence images: {len(ev_map)}/14 criteria found: {sorted(list(ev_map.keys()))}")
+    
     print("Building document XML with exact user font hierarchy (Cover 14/12, Headings 14, Topic 12, Body 11)...")
-    doc_root = build_document(evid_dir)
+    doc_root = build_document(evid_dir, ev_map)
     new_doc_xml = ET.tostring(doc_root, encoding="utf-8", xml_declaration=True)
     
     with open(repo_docx, "rb") as f:
@@ -667,13 +686,13 @@ def main():
         ct_xml = ct_xml.replace('</Types>', '<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>')
         
     rels_xml = zin.read("word/_rels/document.xml.rels").decode("utf-8")
-    for code, (src_fname, zip_target, rid, doc_id) in EVIDENCE_MAP.items():
+    for code, (src_fname, zip_target, rid, doc_id) in ev_map.items():
         if f'Id="{rid}"' not in rels_xml:
             rel_entry = f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{zip_target}"/>'
             rels_xml = rels_xml.replace('</Relationships>', f'{rel_entry}</Relationships>')
             
     buf = io.BytesIO()
-    existing_targets = {f"word/{t[1]}" for t in EVIDENCE_MAP.values()}
+    existing_targets = {f"word/{t[1]}" for t in ev_map.values()}
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             if item.filename == "word/document.xml":
@@ -687,7 +706,7 @@ def main():
             else:
                 zout.writestr(item, zin.read(item.filename))
                 
-        for code, (src_fname, zip_target, rid, doc_id) in EVIDENCE_MAP.items():
+        for code, (src_fname, zip_target, rid, doc_id) in ev_map.items():
             img_path = os.path.join(evid_dir, src_fname)
             with open(img_path, "rb") as im_f:
                 zout.writestr(f"word/{zip_target}", im_f.read())

@@ -318,7 +318,7 @@ export default function CreateTicketPage() {
   /**
    * Handler Submit Formulir
    */
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
@@ -327,16 +327,18 @@ export default function CreateTicketPage() {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const createdTicket = addTicket(formData, currentUser);
+    try {
+      const createdTicket = await addTicket(formData, currentUser);
       setIsSubmitting(false);
 
       navigate('/my-tickets', {
         state: {
-          successMessage: `Tiket ${createdTicket.id} berhasil dicatat. Target penanganan (SLA): ${createdTicket.estimatedSla}.`
+          successMessage: `Tiket ${createdTicket?.id || ''} berhasil dicatat. Target penanganan (SLA): ${createdTicket?.estimatedSla || ''}.`
         }
       });
-    }, 250);
+    } catch {
+      setIsSubmitting(false);
+    }
   };
 
   /**
