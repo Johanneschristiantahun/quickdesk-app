@@ -10,10 +10,10 @@
 ### Team Information & Deliverables
 * **Team Name:** Kelompok 12
 * **Team Members:**
-  1. **Johannes Christian Tahun** (NIM: 01881250050) - *Role:* Frontend UI & QA Lead
-  2. **Aldrich Taqi Marvel** (NIM: 01881250005) - *Role:* Backend API Engineer
-  3. **Ivan Pratama** (NIM: 01881250021) - *Role:* Database & Cloud Specialist
-  4. **Darren Christian Rapang** (NIM: 01881250011) - *Role:* System Analyst & Mobile Integration
+  1. **Johannes Christian Tahun** (NIM: 01881250050) - *Role:* Backend & Full-Stack Lead
+  2. **Aldrich Taqi Marvel** (NIM: 01881250022) - *Role:* Frontend Web Lead
+  3. **Ivan Pratama** (NIM: 01881250004) - *Role:* Mobile Client Lead
+  4. **Darren Christian Rapang** (NIM: 01881250021) - *Role:* Database & AI Lead
 * **Code Repository (GitHub):** [https://github.com/Johanneschristiantahun/quickdesk-app](https://github.com/Johanneschristiantahun/quickdesk-app)
 * **Frontend Web App (Vercel / GitHub Pages):** [https://quickdesk-portal.vercel.app](https://quickdesk-portal.vercel.app)
 * **Backend REST API (Render):** [https://quickdesk-api.onrender.com](https://quickdesk-api.onrender.com)

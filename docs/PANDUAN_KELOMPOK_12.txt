@@ -2,10 +2,10 @@
    UAS Web & Mobile Application Development - Semester 4, 2026, UPH
 
 ANGGOTA KELOMPOK 12:
-1. Johannes Christian Tahun (01881250050) - Full-Stack Lead (Windows)
-2. Aldrich Taqi Marvel (01881250005) - Frontend Web Lead (Windows)
-3. Ivan Pratama (01881250021) - Mobile Client Lead (macOS / MacBook)
-4. Darren Christian Rapang (01881250011) - AI & QA Lead (Windows)
+1. Johannes Christian Tahun (01881250050) - Backend & Full-Stack Lead (Windows)
+2. Aldrich Taqi Marvel (01881250022) - Frontend Web Lead (Windows)
+3. Ivan Pratama (01881250004) - Mobile Client Lead (macOS / MacBook)
+4. Darren Christian Rapang (01881250021) - Database & AI Lead (Windows)
 
 A. CARA PALING CEPAT MEMBUKA DI LAPTOP
 
@@ -49,6 +49,6 @@ Jalankan di terminal:
 Hasil: 10/10 Lolos 100% (Auth, CRUD SQLite, Auto-Assign, CSAT, & AI Triage).
 
 D. DOKUMEN BUKTI RUBRIK UAS (UNTUK DIKUMPULKAN KE PCL)
-File: Bukti_Rubrik_UAS_Kelompok12.docx
+File: docs/Bukti_Rubrik_UAS_Kelompok12.docx
 File ini sudah berisi 14 kriteria rubrik (A1 s.d. E3) lengkap dengan tempat
 menempelkan tangkapan layar untuk bukti nilai Level 4 (Grade A).
