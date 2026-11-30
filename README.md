@@ -7,10 +7,10 @@
 ---
 
 ## 👥 Tim Pengembang (Kelompok 12)
-- **Johannes Christian Tahun (01881250050)** — Frontend UI & QA Lead
-- **Aldrich Taqi Marvel (01881250005)** — Backend API Engineer
-- **Ivan Pratama (01881250021)** — Database Specialist & Cloud Migration
-- **Darren Christian Rapang (01881250011)** — System Analyst & Mobile Integration
+- **Johannes Christian Tahun (01881250050)** — Backend Lead
+- **Aldrich Taqi Marvel (01881250005)** — Frontend Web Lead
+- **Ivan Pratama (01881250021)** — Mobile Client Lead
+- **Darren Christian Rapang (01881250011)** — Database and AI Lead
 
 ---
 
