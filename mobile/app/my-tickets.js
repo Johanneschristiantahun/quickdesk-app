@@ -15,6 +15,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiRequest } from "../lib/api";
 import { getUser, clearSession } from "../lib/session";
+import { normalizeTicket } from "../lib/normalize";
 import { INITIAL_TICKETS } from "../data/mockData";
 import { lightTheme, darkTheme } from "../theme";
 import WebNavbar from "../components/WebNavbar";
@@ -68,8 +69,8 @@ export default function MyTicketsScreen() {
   const loadTickets = useCallback(async () => {
     try {
       const data = await apiRequest("/api/tickets");
-      if (Array.isArray(data) && data.length > 0) {
-        setTickets(data);
+      if (Array.isArray(data)) {
+        setTickets(data.map(normalizeTicket));
       }
     } catch {
       // Keep rich INITIAL_TICKETS fallback
@@ -115,7 +116,7 @@ export default function MyTicketsScreen() {
         body: JSON.stringify({
           rating: reviewRating,
           satisfaction: reviewRating >= 4 ? "Sangat Puas" : "Cukup",
-          feedbackText: reviewText || "Penanganan teknisi sangat baik dan memuaskan."
+          feedback_text: reviewText || "Penanganan teknisi sangat baik dan memuaskan."
         })
       });
       setTickets((prev) =>

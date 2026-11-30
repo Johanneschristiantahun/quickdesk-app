@@ -27,6 +27,7 @@ import {
 } from "lucide-react-native";
 import { apiRequest } from "../lib/api";
 import { getUser, clearSession } from "../lib/session";
+import { normalizeTicket } from "../lib/normalize";
 import { INITIAL_TICKETS, TICKET_CATEGORIES } from "../data/mockData";
 import { lightTheme, darkTheme, theme, fonts } from "../theme";
 import WebNavbar from "../components/WebNavbar";
@@ -84,8 +85,8 @@ export default function MobileDashboardScreen() {
   const loadTickets = useCallback(async () => {
     try {
       const data = await apiRequest("/api/tickets");
-      if (Array.isArray(data) && data.length > 0) {
-        setTickets(data);
+      if (Array.isArray(data)) {
+        setTickets(data.map(normalizeTicket));
       }
     } catch {
       // Keep rich INITIAL_TICKETS fallback

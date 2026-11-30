@@ -10,15 +10,31 @@ export async function apiRequest(path, options = {}) {
     ...options.headers
   };
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers
+    });
+  } catch (e) {
+    // Server tidak terjangkau (backend mati / IP salah / beda Wi-Fi)
+    const err = new Error(`Tidak dapat terhubung ke server (${API_URL}).`);
+    err.isNetworkError = true;
+    throw err;
+  }
 
   // Handle 401 Unauthorized (Slide 28: Clear session when unauthorized)
   if (response.status === 401) {
-    await clearSession();
-    throw new Error("Session expired. Please log in again.");
+    const errorBody = await response.json().catch(() => ({}));
+    if (token) {
+      await clearSession();
+    }
+    // Login gagal -> pakai pesan server ("kata sandi salah"); selain itu sesi habis
+    throw new Error(
+      path.includes("/auth/") && errorBody.error
+        ? errorBody.error
+        : "Session expired. Please log in again."
+    );
   }
 
   if (!response.ok) {

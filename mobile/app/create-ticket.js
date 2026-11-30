@@ -165,12 +165,11 @@ export default function CreateTicketMobileScreen() {
       Alert.alert("Sukses", "Tiket laporan kendala berhasil dikirim!", [
         { text: "OK", onPress: () => router.replace("/") }
       ]);
-    } catch {
-      // Local optimistic fallback
+    } catch (err) {
+      // Jangan pura-pura sukses: tiket TIDAK tersimpan di server
       Alert.alert(
-        "Laporan Berhasil Disimpan",
-        `Tiket baru telah dibuat.\nKategori: ${formData.category}\nUrgensi: ${formData.priority}`,
-        [{ text: "OK", onPress: () => router.replace("/") }]
+        "Gagal Mengirim Tiket",
+        `${err?.message || "Terjadi kesalahan."}\n\nPastikan backend menyala dan Anda login dengan akun asli.`
       );
     } finally {
       setIsSubmitting(false);

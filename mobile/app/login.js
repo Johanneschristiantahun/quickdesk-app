@@ -24,6 +24,7 @@ import {
 } from "lucide-react-native";
 import { apiRequest } from "../lib/api";
 import { saveToken, saveUser } from "../lib/session";
+import { normalizeUser } from "../lib/normalize";
 import { MOCK_USERS } from "../data/mockData";
 import { lightTheme, darkTheme, fonts } from "../theme";
 
@@ -70,11 +71,16 @@ export default function LoginScreen() {
 
       if (data && data.token) {
         await saveToken(data.token);
-        await saveUser(data.user);
+        await saveUser(normalizeUser(data.user));
       }
       router.replace("/");
-    } catch {
-      // Local fallback using MOCK_USERS for instant offline / campus demo testing
+    } catch (err) {
+      // Server terjangkau tapi menolak (password salah, dll) -> tampilkan error asli
+      if (!err?.isNetworkError) {
+        setLoginError(err?.message || "Login gagal.");
+        return;
+      }
+      // Local fallback using MOCK_USERS — hanya jika server benar-benar tidak terjangkau
       const matched = MOCK_USERS.find(
         (u) => u.username.toLowerCase() === finalUser
       );

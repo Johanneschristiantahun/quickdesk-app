@@ -24,6 +24,7 @@ import {
 } from "lucide-react-native";
 import { apiRequest } from "../../lib/api";
 import { getUser, clearSession } from "../../lib/session";
+import { normalizeTicket, toApiStatus } from "../../lib/normalize";
 import { INITIAL_TICKETS } from "../../data/mockData";
 import { lightTheme, darkTheme, fonts } from "../../theme";
 import WebNavbar from "../../components/WebNavbar";
@@ -68,8 +69,9 @@ export default function TicketDetailScreen() {
       try {
         const data = await apiRequest(`/api/tickets/${id}`);
         if (data && data.id) {
-          setTicket(data);
+          setTicket(normalizeTicket(data));
           if (data.rating) setRating(data.rating);
+          setIsLoading(false);
           return;
         }
       } catch {
@@ -111,7 +113,7 @@ export default function TicketDetailScreen() {
         method: "PATCH",
         body: JSON.stringify({
           rating,
-          feedbackText: "Penanganan IT Support sangat responsif dan memuaskan."
+          feedback_text: "Penanganan IT Support sangat responsif dan memuaskan."
         })
       });
       setTicket((prev) => ({ ...prev, rating }));
@@ -126,9 +128,9 @@ export default function TicketDetailScreen() {
 
   const updateStatus = async (newStatus) => {
     try {
-      await apiRequest(`/api/tickets/${id}/status`, {
+      await apiRequest(`/api/tickets/${id}`, {
         method: "PATCH",
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ status: toApiStatus(newStatus) })
       });
       setTicket((prev) => ({ ...prev, status: newStatus }));
     } catch {

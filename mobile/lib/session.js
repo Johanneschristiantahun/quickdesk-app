@@ -1,6 +1,7 @@
 // mobile/lib/session.js — Secure Session Token Storage (Week 13 S49 Slide 20-21)
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { normalizeUser } from "./normalize";
 
 const TOKEN_KEY = "quickdesk_mobile_token";
 const USER_KEY = "quickdesk_mobile_user";
@@ -46,7 +47,7 @@ export async function getUser() {
     const raw = Platform.OS === "web"
       ? localStorage.getItem(USER_KEY)
       : await SecureStore.getItemAsync(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return raw ? normalizeUser(JSON.parse(raw)) : null;
   } catch (e) {
     return null;
   }
