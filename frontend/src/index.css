@@ -1,0 +1,101 @@
+/* src/index.css */
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-hover: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --border-color: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-input: #cbd5e1;
+  --table-row-hover: #f8fafc;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --header-bg: #ffffff;
+  --header-border: #e2e8f0;
+  --input-bg: #ffffff;
+  --table-header-bg: #f8fafc;
+  --code-bg: #f1f5f9;
+  --btn-sec-bg: #ffffff;
+  --btn-sec-border: #cbd5e1;
+  --btn-sec-text: #334155;
+  --brand-primary: #2563eb;
+  --brand-primary-hover: #1d4ed8;
+  --brand-ring: rgba(37, 99, 235, 0.2);
+  --btn-pri-bg: #2563eb;
+  --btn-pri-hover: #1d4ed8;
+  --btn-pri-text: #ffffff;
+  --btn-pri-border: #2563eb;
+}
+
+.dark-mode {
+  --bg-canvas: #080c14;
+  --bg-surface: #0f172a;
+  --bg-subtle: #1e293b;
+  --bg-hover: #1e293b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --border-color: #1e293b;
+  --border-subtle: #1e293b;
+  --border-input: #334155;
+  --table-row-hover: #162032;
+  --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --header-bg: #0f172a;
+  --header-border: #1e293b;
+  --input-bg: #1e293b;
+  --table-header-bg: #1e293b;
+  --code-bg: #1e293b;
+  --btn-sec-bg: #1e293b;
+  --btn-sec-border: #334155;
+  --btn-sec-text: #f1f5f9;
+  --brand-primary: #facc15;
+  --brand-primary-hover: #eab308;
+  --brand-ring: rgba(250, 204, 21, 0.3);
+  --btn-pri-bg: #facc15;
+  --btn-pri-hover: #eab308;
+  --btn-pri-text: #0f172a;
+  --btn-pri-border: #facc15;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.dark-mode input,
+.dark-mode select,
+.dark-mode textarea {
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+  border-color: #334155;
+}
+
+.dark-mode input::placeholder,
+.dark-mode textarea::placeholder {
+  color: #64748b;
+}
+
+.dark-mode select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}

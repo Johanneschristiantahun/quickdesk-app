@@ -1,0 +1,15 @@
+/* src/styles/App.css */
+
+.app-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.app-main-content {
+  flex: 1;
+  padding-bottom: 48px;
+}
