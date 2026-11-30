@@ -1,122 +1,78 @@
-# QuickDesk | Internal IT Support & Helpdesk Portal
-> **Proyek Ujian Tengah Semester (UTS) Week 7**  
-> Mata Kuliah: **Web & Mobile Application Development** (Tahun Akademik 2026)  
-> **Kelompok 12**
+# QuickDesk — Internal IT Support & Helpdesk Portal
+> **Capstone Project — Kelompok 12**  
+> **Course:** Web & Mobile Application Development (Semester 4, 2026, UPH)  
+> **Dosen Pengampu:** David Habsara Hareva, S.Si., MHS  
+> **Teaching Assistants:** Li Zhenping, Dave Jovan Tandiono  
 
 ---
 
-## Anggota Kelompok 12
-1. **Johannes Christian Tahun** (No. 25)
-2. **Aldrich Taqi Marvel** (No. 5)
-3. **Darren Christian Rapang** (No. 11)
-4. **Ivan Pratama** (No. 21)
+## 👥 Tim Pengembang (Kelompok 12)
+- **Johannes Christian Tahun (01881250050)** — Frontend UI & QA Lead
+- **Aldrich Taqi Marvel (01881250005)** — Backend API Engineer
+- **Ivan Pratama (01881250021)** — Database Specialist & Cloud Migration
+- **Darren Christian Rapang (01881250011)** — System Analyst & Mobile Integration
 
 ---
 
-## Deskripsi & Cakupan Proyek
+## 🌐 Arsitektur Sistem (Capstone Monorepo)
 
-### Apa yang Dilakukan oleh Aplikasi Ini (*What the app does*):
-* **Autentikasi Berbasis Peran (*Role-Based Authentication*)**: Mendukung minimal 2 peran dengan hak akses berbeda:
-  * `IT Admin`: Mengelola seluruh tiket masuk dari berbagai unit/gedung kampus, melihat metrik global, dan memperbarui status penanganan (*Open*, *In Progress*, *Resolved*).
-  * `Employee / User`: Mengajukan tiket kendala teknis baru, melihat status tiket pribadi, dan meninjau bukti pengajuan tiket.
-* **Formulir Pengajuan Terkendali (*Controlled Form*)**:
-  * Input Judul Kendala, Kategori (Hardware, Software, Network, Akun), Tingkat Urgensi (Low, Medium, High), dan Rincian Deskripsi Masalah.
-  * Validasi komprehensif di sisi klien dengan pesan error spesifik berwarna merah.
-  * Mencegah reload halaman browser melalui `e.preventDefault()`.
-* **State Lifting & Manajemen Data Terpusat (*Form Output*)**:
-  * Tiket yang baru saja di-submit langsung bertambah ke daftar tiket dan otomatis tersimpan di state induk (`TicketContext`).
-  * Sesi login dan data tiket tersimpan secara persisten menggunakan `localStorage` API bridge (*Bonus Feature +5 Poin*).
-* **Navigasi Dinamis & Proteksi Rute (*Protected Routes*)**:
-  * Menggunakan `react-router-dom` dengan `HashRouter` untuk menjamin **tidak ada error 404 saat F5 / Refresh di GitHub Pages**.
-  * Halaman dalam (`/dashboard`, `/create-ticket`, `/my-tickets`) tidak dapat dibuka oleh tamu yang belum login.
-  * Menu navigasi menyesuaikan role pengguna sesuai Matriks Hak Akses (*Permission Matrix*).
-  * Rute penanganan 404 (*Not Found*) jika pengguna memasukkan URL yang tidak terdaftar.
-* **Tampilan Responsif & Semantik**:
-  * Menggunakan tag semantik HTML5 (`<header>`, `<nav>`, `<main>`, `<article>`, `<table>`, `<footer>`).
-  * Tata letak berbasis Flexbox dan CSS Grid yang adaptif dari layar smartphone (~375px) hingga layar desktop.
+QuickDesk dibangun menggunakan pola arsitektur **1 Backend dengan 2 Frontend (Web & Mobile)**:
 
-### Apa yang Tidak Dilakukan oleh Aplikasi Ini (*What the app does not do*):
-* Aplikasi ini tidak menggunakan database cloud eksternal (seperti MongoDB, Firebase, atau MySQL backend). Seluruh data dikelola secara lokal pada memori React dan disinkronisasi melalui `localStorage` (*sesuai panduan dosen: data hardcoded/mock data*).
-* Aplikasi ini tidak memiliki fitur pembayaran atau gateway finansial karena difokuskan murni untuk operasional internal helpdesk kampus.
-
----
-
-## Akun Demo Hardcoded (Untuk Pengujian & Presentasi)
-
-| Username | Password | Role / Peran | Nama Pengguna | Hak Akses Utama |
-| :--- | :--- | :--- | :--- | :--- |
-| **`admin`** | `admin123` | **`admin`** (IT Admin) | Budi Santoso, S.Kom | Melihat seluruh tiket kampus, mengubah status pengerjaan tiket |
-| **`user`** | `user123` | **`user`** (Mahasiswa) | Johannes Christian Tahun | Mengajukan tiket baru, melihat riwayat tiket miliknya |
-| **`aldrich`** | `user123` | **`user`** (Mahasiswa) | Aldrich Taqi Marvel | Mengajukan tiket baru, melihat riwayat tiket miliknya |
-
----
-
-## Arsitektur & Struktur Folder Komponen
-Sesuai kriteria Rubrik C1 (React component structure & modularity):
-
-```
-quickdesk-app/
-├── index.html                   # Entry point HTML dengan meta responsif & judul
-├── vite.config.js               # Konfigurasi Vite dengan base: './' untuk GitHub Pages
-├── package.json                 # Konfigurasi dependensi (React, React-Router-DOM)
-├── src/
-│   ├── main.jsx                 # Mount aplikasi React DOM
-│   ├── App.jsx                  # HashRouter, Route, dan ProtectedRoute
-│   ├── index.css                # CSS Reset & Google Fonts
-│   ├── data/
-│   │   └── mockData.js          # Sumber data tunggal terpusat (Akun, Tiket, Kategori)
-│   ├── context/
-│   │   ├── AuthContext.jsx      # Manajemen sesi login & role pengguna
-│   │   └── TicketContext.jsx    # Manajemen state tiket terpusat (State Lifting)
-│   ├── components/
-│   │   ├── Navbar.jsx           # Semantic header/nav & menu per role
-│   │   ├── StatCard.jsx         # Komponen metrik ringkasan reusable (Props)
-│   │   ├── TicketTable.jsx      # Komponen tabel tiket (map, keys, empty state)
-│   │   ├── ProtectedRoute.jsx   # Pembungkus otorisasi rute
-│   │   └── Footer.jsx           # Semantic footer identitas kelompok
-│   ├── pages/
-│   │   ├── LoginPage.jsx        # Halaman Login (Kriteria B1)
-│   │   ├── DashboardPage.jsx    # Halaman Dashboard (Kriteria B3)
-│   │   ├── CreateTicketPage.jsx # Halaman Formulir Input (Kriteria B4)
-│   │   ├── MyTicketsPage.jsx    # Halaman Form Output (Kriteria B5)
-│   │   └── NotFoundPage.jsx     # Halaman 404 Not Found (Kriteria B2)
-│   └── styles/
-│       ├── App.css              # Tata letak aplikasi & footer
-│       ├── Navbar.css           # Gaya navigasi responsif
-│       ├── Dashboard.css        # Tata letak grid metrik & tabel data
-│       └── Form.css             # Gaya formulir, input fokus, & error
+```text
+00_PROYEK_CAPSTONE_QUICKDESK/
+├── README.md                       # Panduan lengkap menjalankan & menguji proyek
+├── AGENTS.md                       # Aturan arsitektur & coding standards untuk AI agents (S51)
+├── PROGRESS.md                     # Catatan sprint tim & hand-over notes (S51)
+├── JALANKAN_QUICKDESK.bat          # 1-Click launcher untuk Server Backend & Web App
+├── JALANKAN_QUICKDESK_MOBILE.bat   # 1-Click launcher untuk Mobile Client (Expo)
+├── TES_API_BACKEND.bat             # 1-Click automated test runner (10/10 test API)
+│
+├── backend/                        # REST API Server (Express 5 + SQLite / Turso)
+│   ├── server.js                   # Entry point API & schema seeder
+│   ├── test.js                     # 10 integration & unit tests
+│   ├── quickdesk.db                # Database lokal SQLite
+│   └── .env.example                # Schema konfigurasi port, JWT, AI, & Turso
+│
+├── frontend/                       # Web Single Page Application (React 19 + Vite)
+│   ├── src/                        # Dashboard, Tiket, FAQ, Dual-Mode Auth, Contexts
+│   ├── vercel.json                 # Konfigurasi SPA routing untuk deployment Vercel
+│   └── .env.example                # VITE_API_URL template
+│
+├── mobile/                         # Cross-platform Mobile Client (Expo SDK + React Native)
+│   ├── app/                        # File-based routing (Expo Router)
+│   ├── components/                 # Accessible buttons (S49 48pt & Busy States)
+│   ├── lib/                        # Secure session storage (expo-secure-store)
+│   └── .env.example                # EXPO_PUBLIC_API_URL template
+│
+└── design-document/                # Proposal, ERD, dan kontrak API
 ```
 
 ---
 
-## Panduan Menjalankan Proyek Secara Lokal
+## ⚡ Cara Menjalankan Proyek di Laptop
 
-1. **Clone repository ini:**
-   ```bash
-   git clone <URL_REPO_GITHUB_KELOMPOK_12>
-   cd quickdesk-app
-   ```
+### 1. Jalankan Web Portal & Backend (Paling Cepat)
+Cukup klik ganda (double-click) file:
+👉 **`JALANKAN_QUICKDESK.bat`**  
+Browser akan otomatis membuka `http://localhost:3000` dengan seluruh fitur web dan API aktif.
 
-2. **Install dependensi:**
-   ```bash
-   npm install
-   ```
+### 2. Jalankan Mobile Client (Expo)
+Cukup klik ganda (double-click) file:
+👉 **`JALANKAN_QUICKDESK_MOBILE.bat`**  
+Aplikasi mobile akan langsung terbuka di browser melalui *Expo Web* (`http://localhost:8081`). Tekan `F12` untuk melihat simulasi tampilan ponsel.
 
-3. **Jalankan development server:**
-   ```bash
-   npm run dev
-   ```
-   Buka browser pada alamat yang tertera di terminal (biasanya `http://localhost:5173/`).
-
-4. **Build untuk deployment:**
-   ```bash
-   npm run build
-   ```
-   Hasil build siap saji tersimpan pada folder `dist/`.
+### 3. Pengujian Otomatis (Automated Tests)
+Cukup klik ganda (double-click) file:
+👉 **`TES_API_BACKEND.bat`**  
+Seluruh 10 skenario pengujian backend (Health, Register, Login, Auth Guard, Triage AI, CRUD Tiket, SLA & Rating) akan dieksekusi dengan hasil 10/10 lolos.
 
 ---
 
-## 🌐 Deployment (GitHub Pages)
-Proyek ini dikonfigurasi untuk berjalan di **GitHub Pages** menggunakan `HashRouter`:
-* URL tidak akan mengembalikan pesan 404 saat halaman di-refresh (*F5 Safe*).
-* Nilai `base: './'` pada `vite.config.js` menjamin seluruh file aset CSS dan JS termuat dengan path relatif yang valid.
+## 🚀 Target Deployment Online (Walking Skeleton — Week 13 S52)
+
+| Layer | Platform | Alamat Target / Live |
+|---|---|---|
+| **Database** | Turso (Singapore) | `libsql://quickdesk-kelompok12.turso.io` |
+| **Backend API** | Render | `https://quickdesk-api.onrender.com` |
+| **Web App** | Vercel | `https://quickdesk-portal.vercel.app` |
+| **Mobile App** | Expo Go | iOS & Android via QR / `EXPO_PUBLIC_API_URL` |

@@ -1,0 +1,65 @@
+================================================================================
+   PANDUAN MEMBUKA & MENJALANKAN PROYEK QUICKDESK (KELOMPOK 12)
+   UAS Web & Mobile Application Development — Semester 4, 2026, UPH
+================================================================================
+
+ANGGOTA KELOMPOK 12:
+1. Johannes Christian Tahun (01881250050) — Full-Stack Lead (Windows)
+2. Aldrich Taqi Marvel (01881250005) — Frontend Web Lead (Windows)
+3. Ivan Pratama (01881250021) — Mobile Client Lead (macOS / MacBook)
+4. Darren Christian Rapang (01881250011) — AI & QA Lead (Windows)
+
+--------------------------------------------------------------------------------
+A. CARA PALING CEPAT MEMBUKA DI LAPTOP
+--------------------------------------------------------------------------------
+
+1. UNTUK IVAN (MacBook / macOS):
+   - Buka Terminal di dalam folder proyek ini.
+   - Ketik:
+       chmod +x JALANKAN_MAC.sh
+       ./JALANKAN_MAC.sh
+   - Script akan otomatis memasang dependensi (npm install) jika belum ada,
+     lalu menyalakan Backend (port 3000) dan Mobile Expo (port 8081).
+   - Scan barcode QR yang muncul di terminal menggunakan Expo Go di HP kamu!
+
+2. UNTUK ALDRICH, DARREN, JOHANNES (Windows 10/11):
+   - Klik ganda (Double-Click) file:
+       👉 JALANKAN_QUICKDESK.bat         (Menyalakan Web & Backend)
+       👉 JALANKAN_QUICKDESK_MOBILE.bat  (Menyalakan Mobile Expo)
+
+3. CARA MANUAL VIA TERMINAL (Bisa di Mac maupun Windows):
+   - Buka Terminal di root folder proyek:
+       npm run setup          (Mengunduh seluruh node_modules dalam 1 perintah)
+   - Terminal 1 (Backend):
+       npm run backend        (Berjalan di http://localhost:3000)
+   - Terminal 2 (Mobile Client):
+       npm run mobile         (Berjalan di port 8081, scan dari Expo Go)
+   - Terminal 3 (Web Client Dev - Opsional):
+       npm run web            (Berjalan di http://localhost:5173)
+
+--------------------------------------------------------------------------------
+B. CARA TES DI HP FISIK (EXPO GO)
+--------------------------------------------------------------------------------
+1. Pastikan Laptop dan HP kamu terhubung ke jaringan WI-FI YANG SAMA
+   (atau gunakan Hotspot Tethering dari HP ke Laptop).
+2. Jalankan `npm run mobile` di laptop.
+3. Buka aplikasi "Expo Go" di HP:
+   - Android: Buka Expo Go -> Klik "Scan QR Code" -> Arahkan ke terminal laptop.
+   - iPhone / iOS: Buka Kamera bawaan iPhone -> Arahkan ke barcode -> Klik banner Expo Go.
+4. Aplikasi QuickDesk otomatis terhubung ke backend laptop berkat fitur 
+   Auto-Detect IP yang sudah dipasang di `mobile/config.js`.
+
+--------------------------------------------------------------------------------
+C. CARA PENGUJIAN OTOMATIS (10/10 TESTS PASSED)
+--------------------------------------------------------------------------------
+Jalankan di terminal:
+   npm test
+Hasil: 10/10 Lolos 100% (Auth, CRUD SQLite, Auto-Assign, CSAT, & AI Triage).
+
+--------------------------------------------------------------------------------
+D. DOKUMEN BUKTI RUBRIK UAS (UNTUK DIKUMPULKAN KE PCL)
+--------------------------------------------------------------------------------
+File: Bukti_Rubrik_UAS_Kelompok12.docx
+File ini sudah berisi 14 kriteria rubrik (A1 s.d. E3) lengkap dengan tempat 
+menempelkan tangkapan layar untuk bukti nilai Level 4 (Grade A).
+================================================================================
