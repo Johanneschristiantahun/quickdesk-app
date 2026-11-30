@@ -1,13 +1,14 @@
+// frontend/src/App.jsx
+// Konfigurasi rute utama SPA dan pembungkus global AuthContext serta TicketContext.
+
 import React from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TicketProvider } from './context/TicketContext';
 
-// Import Komponen Navigasi & Proteksi Rute
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Import Halaman (Pages)
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import CreateTicketPage from './pages/CreateTicketPage';
@@ -17,13 +18,8 @@ import NotFoundPage from './pages/NotFoundPage';
 
 import './styles/App.css';
 
-/**
- * ============================================================================
- * Komponen: AppContent (Struktur Layout & Hirarki Routing SPA)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- * ============================================================================
- */
+// [Struktur Konten & Rute Aplikasi]
+// Menampilkan Navbar saat pengguna terautentikasi dan mengatur akses halaman berdasarkan rute.
 function AppContent() {
   const { isAuthenticated } = useAuth();
 

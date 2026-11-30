@@ -1,11 +1,13 @@
-// mobile/app/_layout.js — Global Navigation Stack & Google Fonts Loader
+// mobile/app/_layout.js
+// Konfigurasi navigator stack Expo Router serta pemuat font Plus Jakarta Sans untuk web preview.
+
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-// Inject Web Fonts (Plus Jakarta Sans & JetBrains Mono) for 1:1 Typography Parity with Website
+// Menambahkan Google Fonts saat aplikasi dibuka pada target browser web.
 if (Platform.OS === "web" && typeof document !== "undefined") {
   const fontId = "quickdesk-google-fonts";
   if (!document.getElementById(fontId)) {
@@ -18,6 +20,8 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   }
 }
 
+// [Root Navigator Aplikasi Mobile]
+// Mendaftarkan seluruh layar Expo Router dalam pembungkus SafeAreaProvider.
 export default function RootLayout() {
   return (
     <SafeAreaProvider>

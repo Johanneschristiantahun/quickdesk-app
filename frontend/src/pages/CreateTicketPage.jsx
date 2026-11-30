@@ -1,3 +1,6 @@
+// frontend/src/pages/CreateTicketPage.jsx
+// Halaman formulir pembuatan tiket kendala IT dengan asisten triase AI lokal dan validasi input.
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -17,21 +20,6 @@ import {
 } from 'lucide-react';
 import '../styles/Form.css';
 
-/**
- * ============================================================================
- * Komponen: CreateTicketPage (Formulir Pengajuan Tiket Kendala IT)
- * ----------------------------------------------------------------------------
- * Mahasiswa: Johannes Christian Tahun (01881250050) — Frontend UI & QA
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Pembaruan Directive 4.0:
- * 1. Deep Multi-Signal Intent & Translation Engine (analyzeTicketWithAI)
- * 2. Unified Smart AI Triage Panel (menggabungkan checkbox awam & kartu AI)
- * 3. Ringkasan Interpretasi Bahasa Teknis & Alokasi Spesialis Otomatis
- * 4. Perbaikan icon Reset & Desain Netral Card SLA
- * ============================================================================
- */
-
 const PRIORITY_LABELS = {
   URGENT: 'Urgent',
   HIGH: 'High',
@@ -39,12 +27,8 @@ const PRIORITY_LABELS = {
   LOW: 'Low'
 };
 
-/**
- * Engine Analisis Semantik & Terjemahan Teknis Tiket (Multi-Signal NLP Classifier)
- * @param {string} title
- * @param {string} description
- * @returns {Object} Hasil interpretasi, kategori, urgensi, spesialis, dan SLA
- */
+// [Mesin Analisis Semantik & Triase Tiket Lokal]
+// Membaca kata kunci judul serta deskripsi kendala untuk menentukan kategori, urgensi, teknisi spesialis, dan target SLA.
 export const analyzeTicketWithAI = (title = '', description = '') => {
   const combined = `${title} ${description}`.toLowerCase();
 
@@ -173,7 +157,7 @@ export const analyzeTicketWithAI = (title = '', description = '') => {
 
   // 4. Bangun Sintesis Interpretasi Keluhan (Bahasa Teknis)
   const kwListStr = bestMatchedKeywords.slice(0, 4).map((k) => `'${k}'`).join(', ');
-  const interpretation = `Terdeteksi kata kunci domain ${bestCategory} (${kwListStr}) — ${urgencyReason}. Dialokasikan ke spesialis terkait dengan target penanganan ${slaTarget}.`;
+  const interpretation = `Terdeteksi kata kunci domain ${bestCategory} (${kwListStr}) - ${urgencyReason}. Dialokasikan ke spesialis terkait dengan target penanganan ${slaTarget}.`;
 
   return {
     category: bestCategory,
@@ -253,9 +237,8 @@ export default function CreateTicketPage() {
     }
   }, [formData.title, formData.description, isUnsureCategory]);
 
-  /**
-   * Handler Toggle Opsi "Saya Bingung / Tidak Tahu Divisi Mana"
-   */
+  // [Handler Toggle Mode Bantuan AI]
+  // Mengaktifkan atau menonaktifkan pengisian otomatis kategori berdasarkan teks keluhan yang diketik pengguna.
   const handleToggleUnsure = () => {
     const nextVal = !isUnsureCategory;
     setIsUnsureCategory(nextVal);
@@ -278,9 +261,8 @@ export default function CreateTicketPage() {
     }
   };
 
-  /**
-   * Handler Pemicu Manual Analisis AI
-   */
+  // [Pemicu Manual Triase AI]
+  // Menjalankan klasifikasi kategori dan urgensi secara manual saat pengguna menekan tombol analisis AI.
   const handleRunTriageManual = () => {
     const hasContent = formData.title.trim().length >= 3 || formData.description.trim().length >= 4;
 
@@ -304,9 +286,8 @@ export default function CreateTicketPage() {
     }, 280);
   };
 
-  /**
-   * Fungsi Validasi Formulir
-   */
+  // [Validasi Isian Form Tiket]
+  // Memastikan judul, kategori, urgensi, dan deskripsi memenuhi panjang minimum sebelum dikirim.
   const validateForm = () => {
     const newErrors = {};
 
@@ -466,9 +447,7 @@ export default function CreateTicketPage() {
             )}
           </div>
 
-          {/* ================================================================ */}
-          {/* UNIFIED SMART AI TICKET TRIAGE & CLASSIFIER PANEL (DIRECTIVE 4.0) */}
-          {/* ================================================================ */}
+          {/* Panel AI Triage Terpadu */}
           <div className={`unified-ai-panel ${aiResult ? 'has-result' : ''}`}>
             <div className="ai-panel-header">
               <div className="ai-panel-title-group">
@@ -625,7 +604,7 @@ export default function CreateTicketPage() {
               >
                 {TICKET_PRIORITIES.map((prio) => (
                   <option key={prio} value={prio}>
-                    {PRIORITY_LABELS[prio] || prio} — {SLA_MATRIX[prio]?.label || prio}
+                    {PRIORITY_LABELS[prio] || prio} - {SLA_MATRIX[prio]?.label || prio}
                   </option>
                 ))}
               </select>

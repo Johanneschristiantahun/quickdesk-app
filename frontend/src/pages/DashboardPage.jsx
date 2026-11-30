@@ -1,3 +1,6 @@
+// frontend/src/pages/DashboardPage.jsx
+// Halaman utama monitoring metrik layanan IT dan tabel antrean tiket QuickDesk.
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -15,14 +18,8 @@ import {
 } from 'lucide-react';
 import '../styles/Dashboard.css';
 
-/**
- * ============================================================================
- * Komponen: DashboardPage (Pusat Monitoring & Analitik Tiket IT)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- * ============================================================================
- */
-
+// [Komponen Halaman Dashboard]
+// Menghitung ringkasan jumlah tiket, skor kepuasan rata-rata, dan menampilkan tabel tiket sesuai peran pengguna.
 export default function DashboardPage() {
   const { currentUser, isAdmin } = useAuth();
   const { tickets, updateTicketStatus, assignTechnician } = useTickets();

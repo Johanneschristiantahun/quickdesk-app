@@ -1,4 +1,6 @@
-// mobile/app/faq.js — Pusat Bantuan & Solusi Mandiri (Exact 1:1 Parity with FAQPage.jsx)
+// mobile/app/faq.js
+// Layar pusat bantuan mandiri (FAQ) mobile dengan pencarian langsung dan filter kategori.
+
 import { useState, useEffect } from "react";
 import {
   Pressable,
@@ -28,6 +30,8 @@ import { getUser, clearSession } from "../lib/session";
 import { lightTheme, darkTheme, fonts } from "../theme";
 import WebNavbar from "../components/WebNavbar";
 
+// [Pemilih Ikon Kategori FAQ]
+// Mengembalikan komponen ikon Lucide yang sesuai dengan nama kategori kendala.
 const getCategoryIcon = (cat, color) => {
   switch (cat) {
     case "Network":
@@ -45,6 +49,8 @@ const getCategoryIcon = (cat, color) => {
   }
 };
 
+// [Layar Pusat Bantuan FAQ Mobile]
+// Menyediakan accordion panduan perbaikan mandiri sebelum pengguna membuat tiket keluhan.
 export default function FAQScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();

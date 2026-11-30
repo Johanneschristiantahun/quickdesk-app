@@ -1,4 +1,6 @@
-// mobile/lib/session.js — Secure Session Token Storage (Week 13 S49 Slide 20-21)
+// mobile/lib/session.js
+// Pengelola penyimpanan aman token JWT dan profil pengguna menggunakan Expo SecureStore di perangkat native.
+
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { normalizeUser } from "./normalize";
@@ -6,6 +8,8 @@ import { normalizeUser } from "./normalize";
 const TOKEN_KEY = "quickdesk_mobile_token";
 const USER_KEY = "quickdesk_mobile_user";
 
+// [Penyimpan Token Sesi]
+// Menyimpan string token JWT ke localStorage (web) atau SecureStore terenkripsi (iOS/Android).
 export async function saveToken(token) {
   try {
     if (Platform.OS === "web") {
@@ -18,6 +22,8 @@ export async function saveToken(token) {
   }
 }
 
+// [Pengambil Token Sesi]
+// Mengambil token JWT yang tersimpan untuk kebutuhan header otorisasi API.
 export async function getToken() {
   try {
     if (Platform.OS === "web") {
@@ -29,6 +35,8 @@ export async function getToken() {
   }
 }
 
+// [Penyimpan Profil Pengguna]
+// Menyimpan metadata akun aktif dalam format JSON ke penyimpanan sesi.
 export async function saveUser(user) {
   try {
     const json = JSON.stringify(user);
@@ -42,6 +50,8 @@ export async function saveUser(user) {
   }
 }
 
+// [Pengambil Profil Pengguna]
+// Membaca dan menormalisasi data akun yang sedang login dari penyimpanan lokal.
 export async function getUser() {
   try {
     const raw = Platform.OS === "web"
@@ -53,6 +63,8 @@ export async function getUser() {
   }
 }
 
+// [Pembersih Sesi Login]
+// Menghapus token dan data profil pengguna secara permanen saat pengguna keluar atau sesi kedaluwarsa.
 export async function clearSession() {
   try {
     if (Platform.OS === "web") {

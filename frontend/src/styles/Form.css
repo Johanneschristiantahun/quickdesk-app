@@ -1,6 +1,6 @@
 /* src/styles/Form.css - Human-Grade Professional UI Styling */
 
-/* ================== LOGIN / AUTHENTICATION PAGE ================== */
+/* LOGIN / AUTHENTICATION PAGE */
 .auth-page-container {
   min-height: 100vh;
   display: flex;
@@ -227,7 +227,7 @@
   color: #0f172a;
 }
 
-/* ================== FORMULIR TIKET (CREATE TICKET) ================== */
+/* FORMULIR TIKET (CREATE TICKET) */
 .form-page-container {
   max-width: 840px;
   margin: 0 auto;
@@ -425,7 +425,7 @@
   min-height: 80px;
 }
 
-/* ================== UNIFIED SMART AI TICKET TRIAGE (DIRECTIVE 4.0) ================== */
+/* UNIFIED SMART AI TICKET TRIAGE (DIRECTIVE 4.0) */
 .unified-ai-panel {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -684,7 +684,7 @@
   margin-left: 6px;
 }
 
-/* ================== SLA PREVIEW CARD (FEEDBACK DOSEN) ================== */
+/* SLA PREVIEW CARD (FEEDBACK DOSEN) */
 .sla-preview-card {
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -825,7 +825,7 @@
   }
 }
 
-/* ================== DARK MODE SUPPORT (DIRECTIVE 4.1) ================== */
+/* DARK MODE SUPPORT (DIRECTIVE 4.1) */
 .dark-mode .form-card-container,
 .dark-mode .auth-card {
   background-color: var(--bg-surface);

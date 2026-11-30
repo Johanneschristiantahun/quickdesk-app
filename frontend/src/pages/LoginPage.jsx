@@ -1,22 +1,14 @@
+// frontend/src/pages/LoginPage.jsx
+// Halaman autentikasi portal QuickDesk beserta pengisi akun demo untuk pengujian cepat.
+
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Server, AlertCircle, ArrowRight, Lock, User as UserIcon, Users, Sun, Moon } from 'lucide-react';
 import '../styles/Form.css';
 
-/**
- * ============================================================================
- * Komponen: LoginPage (Autentikasi Pengguna & Portal Masuk Sistem)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Pembaruan:
- * - Menyediakan tombol demo cepat untuk seluruh anggota tim:
- *   Johannes, Aldrich, Ivan, Darren (semuanya sebagai USER / Mahasiswa)
- *   serta akun IT Support Admin.
- * ============================================================================
- */
-
+// [Komponen Halaman Login]
+// Menangani form login pengguna, pengaturan mode gelap/terang, dan tombol akun demo.
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');

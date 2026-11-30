@@ -1,4 +1,6 @@
-// mobile/components/WebNavbar.js — 1:1 Parity with Website Navbar (Navbar.jsx) with Lucide Icons
+// mobile/components/WebNavbar.js
+// Bilah navigasi atas aplikasi mobile dengan menu drawer, toggle tema, dan informasi role pengguna.
+
 import { useState } from "react";
 import {
   Pressable,
@@ -24,6 +26,8 @@ import {
 } from "lucide-react-native";
 import { fonts } from "../theme";
 
+// [Komponen Navbar Mobile]
+// Menyesuaikan tata letak navigasi atas mobile sesuai ukuran layar dan hak akses pengguna.
 export default function WebNavbar({
   currentUser,
   isAdmin = false,

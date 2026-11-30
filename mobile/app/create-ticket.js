@@ -1,4 +1,6 @@
-// mobile/app/create-ticket.js — Form Pengajuan Tiket (Exact 1:1 Parity with CreateTicketPage.jsx)
+// mobile/app/create-ticket.js
+// Layar formulir pengajuan tiket baru di mobile dengan triase AI otomatis dan penentuan SLA.
+
 import { useState, useEffect } from "react";
 import {
   ActivityIndicator,
@@ -28,6 +30,8 @@ import { TICKET_CATEGORIES, TICKET_PRIORITIES, SLA_MATRIX } from "../data/mockDa
 import { lightTheme, darkTheme, fonts } from "../theme";
 import WebNavbar from "../components/WebNavbar";
 
+// [Layar Formulir Buat Tiket Mobile]
+// Mengirim data keluhan pengguna ke POST /api/tickets beserta bantuan klasifikasi dari POST /api/ai/triage.
 export default function CreateTicketMobileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -146,6 +150,8 @@ export default function CreateTicketMobileScreen() {
     }
   }, [formData.title, formData.description, isUnsureCategory]);
 
+  // [Pengirim Formulir Tiket ke Server]
+  // Memvalidasi isian judul dan deskripsi sebelum mengirimkan laporan ke POST /api/tickets.
   const handleSubmit = async () => {
     const errs = {};
     if (!formData.title.trim()) errs.title = "Judul kendala wajib diisi.";
@@ -484,7 +490,7 @@ export default function CreateTicketMobileScreen() {
                 <Text style={{ fontWeight: "700", color: colors.textPrimary }}>
                   {slaInfo.targetHours}
                 </Text>{" "}
-                — {slaInfo.description}
+                - {slaInfo.description}
               </Text>
             </View>
           </View>

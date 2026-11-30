@@ -1,7 +1,8 @@
-// mobile/lib/normalize.js — Adapter: Backend (snake_case SQLite) -> Mobile UI shape (camelCase)
-// Backend mengirim full_name, requester_username, created_at, status "In Progress", dst.
-// Layar mobile membaca name, authorUsername, createdAt, status "IN_PROGRESS".
+// mobile/lib/normalize.js
+// Adapter pengubah format data snake_case dari SQLite backend ke format camelCase antarmuka mobile.
 
+// [Normalisasi Data Pengguna]
+// Menyeragamkan nama tampilan dan peran akun (admin atau user) dari respons server.
 export function normalizeUser(u) {
   if (!u) return u;
   return {
@@ -26,10 +27,14 @@ const STATUS_TO_API = {
   CLOSED: "Closed"
 };
 
+// [Konverter Status ke Format API]
+// Mengubah kode status UI (misalnya IN_PROGRESS) menjadi teks status yang diterima server.
 export function toApiStatus(uiStatus) {
   return STATUS_TO_API[uiStatus] || uiStatus;
 }
 
+// [Normalisasi Data Tiket]
+// Memetakan properti tiket dari respons API backend ke struktur seragam untuk kartu dan detail layar mobile.
 export function normalizeTicket(t) {
   if (!t) return t;
   const rawStatus = String(t.status || "").toLowerCase();

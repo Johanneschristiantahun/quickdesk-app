@@ -1,4 +1,6 @@
-// mobile/app/ticket/[id].js — Detailed Ticket View & CSAT Rating (1:1 Web Parity)
+// mobile/app/ticket/[id].js
+// Layar rincian tiket individual lengkap dengan pembaruan status admin dan rating kepuasan CSAT.
+
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -29,6 +31,8 @@ import { INITIAL_TICKETS } from "../../data/mockData";
 import { lightTheme, darkTheme, fonts } from "../../theme";
 import WebNavbar from "../../components/WebNavbar";
 
+// [Layar Detail Tiket Mobile]
+// Mengambil detail satu tiket berdasarkan ID, menampilkan status SLA, serta memungkinkan admin mengubah status.
 export default function TicketDetailScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
@@ -64,6 +68,8 @@ export default function TicketDetailScreen() {
 
   const isAdmin = currentUser?.role === "admin";
 
+  // [Pengambil Rincian Tiket]
+  // Mengambil data tiket terbaru dari endpoint detail API saat layar dibuka.
   useEffect(() => {
     async function fetchDetail() {
       try {
@@ -106,6 +112,8 @@ export default function TicketDetailScreen() {
     fetchDetail();
   }, [id]);
 
+  // [Pengirim Rating Kepuasan CSAT]
+  // Mengirim nilai rating 1-5 bintang ke endpoint feedback backend.
   const submitCsat = async () => {
     setIsSubmittingFeedback(true);
     try {
@@ -126,6 +134,8 @@ export default function TicketDetailScreen() {
     }
   };
 
+  // [Pembaru Status Tiket (Khusus Admin)]
+  // Mengirim status pengerjaan terbaru dari admin ke backend.
   const updateStatus = async (newStatus) => {
     try {
       await apiRequest(`/api/tickets/${id}`, {

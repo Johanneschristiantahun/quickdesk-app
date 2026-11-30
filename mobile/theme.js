@@ -1,4 +1,6 @@
-// mobile/theme.js — Exact Web Design System Tokens & Fonts (Light & Dark Theme Parity)
+// mobile/theme.js
+// Token warna dan tipografi tema terang/gelap untuk konsistensi tampilan mobile dan web.
+
 import { Platform } from "react-native";
 
 export const fonts = {

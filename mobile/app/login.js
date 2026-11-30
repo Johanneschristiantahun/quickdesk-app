@@ -1,4 +1,6 @@
-// mobile/app/login.js — Mobile Authentication & Quick Demo Selector (Exact 1:1 Parity with LoginPage.jsx)
+// mobile/app/login.js
+// Layar login mobile dengan autentikasi REST API, fallback mockData, dan tombol akun demo tim.
+
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -36,6 +38,8 @@ const DEMO_ACCOUNTS = [
   { label: "Admin IT Support", username: "admin", role: "admin", pass: "admin123" }
 ];
 
+// [Layar Autentikasi Login Mobile]
+// Memvalidasi username dan kata sandi ke server lalu menyimpan token JWT ke Expo SecureStore.
 export default function LoginScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -52,6 +56,8 @@ export default function LoginScreen() {
     setIsDarkMode((prev) => !prev);
   };
 
+  // [Handler Proses Login Mobile]
+  // Memanggil POST /api/auth/login lalu menyimpan token ke SecureStore; menggunakan fallback mock hanya jika jaringan terputus.
   const handleLogin = async (userParam, passParam) => {
     const finalUser = (userParam !== undefined ? userParam : username).trim().toLowerCase();
     const finalPass = passParam !== undefined ? passParam : password;
@@ -80,7 +86,7 @@ export default function LoginScreen() {
         setLoginError(err?.message || "Login gagal.");
         return;
       }
-      // Local fallback using MOCK_USERS — hanya jika server benar-benar tidak terjangkau
+      // Fallback data demo hanya jika server backend tidak terjangkau jaringan
       const matched = MOCK_USERS.find(
         (u) => u.username.toLowerCase() === finalUser
       );

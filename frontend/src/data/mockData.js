@@ -1,14 +1,5 @@
-/**
- * ============================================================================
- * src/data/mockData.js — Dataset Mock QuickDesk IT Helpdesk Portal
- * ----------------------------------------------------------------------------
- * Capstone Project: Kelompok 12
- * - Johannes Christian Tahun (01881250050) — User / Frontend UI & QA
- * - Aldrich Taqi Marvel (01881250005)      — User / Backend Engineer
- * - Ivan Pratama (01881250021)             — User / Database Specialist
- * - Darren Christian Rapang (01881250011)  — User / System Analyst
- * ============================================================================
- */
+// frontend/src/data/mockData.js
+// Dataset mock terpusat untuk akun demo, daftar tiket awal, matriks SLA, dan FAQ mandiri.
 
 // 1. DATA PENGGUNA (Semua anggota tim adalah USER / Mahasiswa, plus akun IT Support)
 export const MOCK_USERS = [

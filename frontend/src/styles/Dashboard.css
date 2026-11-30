@@ -1,6 +1,6 @@
 /* src/styles/Dashboard.css - Enterprise Human-Grade UI */
 
-/* ================== DASHBOARD LAYOUT ================== */
+/* DASHBOARD LAYOUT */
 .dashboard-container,
 .output-page-container,
 .faq-page-container {
@@ -9,7 +9,7 @@
   padding: 24px 20px 60px;
 }
 
-/* ================== HEADER BLOCK ================== */
+/* HEADER BLOCK */
 .page-header-block {
   display: flex;
   align-items: flex-start;
@@ -106,7 +106,7 @@
   color: #0f172a;
 }
 
-/* ================== STAT CARDS METRICS ================== */
+/* STAT CARDS METRICS */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -195,7 +195,7 @@
   color: #94a3b8;
 }
 
-/* ================== TABLE SECTION ================== */
+/* TABLE SECTION */
 .table-card-section {
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -589,7 +589,7 @@
   border: 1px solid #bbf7d0;
 }
 
-/* ================== EMPTY STATE ================== */
+/* EMPTY STATE */
 .empty-state-box {
   padding: 44px 20px;
   text-align: center;
@@ -616,7 +616,7 @@
   margin: 0 auto;
 }
 
-/* ================== OUTPUT PAGE (MY TICKETS) ================== */
+/* OUTPUT PAGE (MY TICKETS) */
 .alert-success-banner {
   background-color: #ecfdf5;
   border: 1px solid #a7f3d0;
@@ -765,7 +765,7 @@
   margin: 6px 0 14px 0;
 }
 
-/* ================== FITUR RATING BINTANG & REVIEW ================== */
+/* FITUR RATING BINTANG & REVIEW */
 .ticket-feedback-container {
   margin-top: 12px;
   padding-top: 12px;
@@ -989,7 +989,7 @@
   color: #94a3b8;
 }
 
-/* ================== FAQ & SELF-SERVICE PAGE ================== */
+/* FAQ & SELF-SERVICE PAGE */
 .faq-hero-block {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: #ffffff;
@@ -1388,7 +1388,7 @@
   }
 }
 
-/* ================== DARK MODE SUPPORT (DIRECTIVE 4.1) ================== */
+/* DARK MODE SUPPORT (DIRECTIVE 4.1) */
 .dark-mode .page-heading,
 .dark-mode .stat-value,
 .dark-mode .row-title,

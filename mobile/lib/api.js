@@ -1,7 +1,11 @@
-// mobile/lib/api.js — Unified API Client Helper (Week 13 S49 Slide 27)
+// mobile/lib/api.js
+// Helper HTTP terpadu untuk komunikasi aplikasi mobile dengan server REST API menggunakan token JWT.
+
 import { API_URL } from "../config";
 import { getToken, clearSession } from "./session";
 
+// [Fungsi Permintaan API Terautentikasi]
+// Menyisipkan header Bearer JWT secara otomatis, menangani error jaringan, dan membersihkan sesi saat respons 401.
 export async function apiRequest(path, options = {}) {
   const token = await getToken();
   const headers = {
@@ -17,19 +21,16 @@ export async function apiRequest(path, options = {}) {
       headers
     });
   } catch (e) {
-    // Server tidak terjangkau (backend mati / IP salah / beda Wi-Fi)
     const err = new Error(`Tidak dapat terhubung ke server (${API_URL}).`);
     err.isNetworkError = true;
     throw err;
   }
 
-  // Handle 401 Unauthorized (Slide 28: Clear session when unauthorized)
   if (response.status === 401) {
     const errorBody = await response.json().catch(() => ({}));
     if (token) {
       await clearSession();
     }
-    // Login gagal -> pakai pesan server ("kata sandi salah"); selain itu sesi habis
     throw new Error(
       path.includes("/auth/") && errorBody.error
         ? errorBody.error

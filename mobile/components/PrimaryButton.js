@@ -1,7 +1,11 @@
-// mobile/components/PrimaryButton.js — Accessible Busy-State Button (Week 13 S49 Slide 10)
+// mobile/components/PrimaryButton.js
+// Tombol utama yang mendukung indikator loading (busy state) dan area sentuh luas.
+
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { theme } from "../theme";
 
+// [Komponen Tombol Utama Mobile]
+// Menampilkan teks atau spinner saat proses API sedang berjalan agar mencegah klik ganda.
 export default function PrimaryButton({
   title,
   onPress,

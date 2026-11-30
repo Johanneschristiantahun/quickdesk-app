@@ -1,3 +1,6 @@
+// frontend/src/pages/MyTicketsPage.jsx
+// Halaman daftar riwayat tiket kendala, monitoring status SLA, dan form penilaian kepuasan (CSAT).
+
 import React, { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -18,20 +21,6 @@ import {
 } from 'lucide-react';
 import '../styles/Dashboard.css';
 
-/**
- * ============================================================================
- * Komponen: MyTicketsPage (Direktori Riwayat Tiket / Form Output)
- * ----------------------------------------------------------------------------
- * Mahasiswa: Johannes Christian Tahun (01881250050) — Frontend UI & QA
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Pembaruan Sesuai Feedback Dosen:
- * 1. Timestamp Pengiriman & Estimasi Target Selesai (SLA)
- * 2. Penugasan IT Support Sesuai Spesialisasi (Role-based Assignment)
- * 3. Formulir Review & Rating Kepuasan Bintang (⭐⭐⭐⭐⭐) untuk tiket RESOLVED
- * ============================================================================
- */
-
 const STATUS_LABELS = {
   OPEN: 'Open',
   IN_PROGRESS: 'In Progress',
@@ -45,6 +34,8 @@ const PRIORITY_LABELS = {
   LOW: 'Low'
 };
 
+// [Komponen Halaman Riwayat Tiket]
+// Menampilkan kartu detail riwayat pengajuan tiket beserta form pemberian ulasan jika tiket sudah selesai.
 export default function MyTicketsPage() {
   const { currentUser, isAdmin } = useAuth();
   const { tickets, latestSubmittedTicket, submitFeedback, updateTicketStatus } = useTickets();
@@ -63,9 +54,8 @@ export default function MyTicketsPage() {
     ? tickets
     : tickets.filter((t) => t.authorUsername === currentUser?.username);
 
-  /**
-   * Buka Form Ulasan Tiket
-   */
+  // [Pembuka Form Ulasan Tiket]
+  // Mengisi nilai awal rating dan teks ulasan berdasarkan tiket yang dipilih.
   const handleOpenReview = (ticket) => {
     setActiveReviewId(ticket.id);
     setReviewRating(ticket.rating || 5);
@@ -73,9 +63,8 @@ export default function MyTicketsPage() {
     setReviewText(ticket.feedbackText || '');
   };
 
-  /**
-   * Submit Ulasan & Rating Bintang
-   */
+  // [Penyimpan Ulasan dan Rating]
+  // Mengirim rating kepuasan dan komentar pelapor ke TicketContext lalu menutup panel form.
   const handleSaveReview = (e, ticketId) => {
     e.preventDefault();
     submitFeedback(ticketId, {
@@ -229,9 +218,7 @@ export default function MyTicketsPage() {
                   </span>
                 </div>
 
-                {/* ========================================================== */}
-                {/* FITUR FEEDBACK KEPUASAN & RATING BINTANG (FEEDBACK DOSEN) */}
-                {/* ========================================================== */}
+                {/* Panel Feedback Kepuasan dan Rating Pelapor */}
                 {isResolved && (
                   <div className="ticket-feedback-container">
                     {/* Jika Sudah Pernah Dinilai */}
@@ -317,10 +304,10 @@ export default function MyTicketsPage() {
                             onChange={(e) => setReviewSatisfaction(e.target.value)}
                             className="satisfaction-select"
                           >
-                            <option value="Sangat Puas">Sangat Puas (⭐⭐⭐⭐⭐)</option>
-                            <option value="Puas">Puas (⭐⭐⭐⭐)</option>
-                            <option value="Cukup">Cukup (⭐⭐⭐)</option>
-                            <option value="Kurang Puas">Kurang Puas (⭐⭐ / ⭐)</option>
+                            <option value="Sangat Puas">Sangat Puas (5/5)</option>
+                            <option value="Puas">Puas (4/5)</option>
+                            <option value="Cukup">Cukup (3/5)</option>
+                            <option value="Kurang Puas">Kurang Puas (1-2/5)</option>
                           </select>
                         </div>
 

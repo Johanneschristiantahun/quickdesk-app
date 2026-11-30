@@ -1,3 +1,6 @@
+// frontend/src/pages/FAQPage.jsx
+// Halaman pusat bantuan mandiri dengan pencarian langsung, filter kategori, dan panduan langkah perbaikan.
+
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -20,20 +23,8 @@ import {
 } from 'lucide-react';
 import '../styles/Dashboard.css';
 
-/**
- * ============================================================================
- * Komponen: FAQPage (Pusat Bantuan & Solusi Mandiri - Feedback Dosen Poin 6)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Fitur:
- * 1. Self-Service Troubleshooting Knowledge Base
- * 2. Live Search & Filter Kategori Kendala
- * 3. Accordion Interaktif Langkah Pemecahan Masalah
- * 4. Tombol Eskalasi Cepat ke Pembuatan Tiket
- * ============================================================================
- */
-
+// [Komponen Halaman FAQ Mandiri]
+// Menampilkan daftar solusi umum agar pengguna dapat mencoba perbaikan awal sebelum mengirim tiket baru.
 export default function FAQPage() {
   const { isAdmin } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');

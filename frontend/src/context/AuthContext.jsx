@@ -1,31 +1,14 @@
+// frontend/src/context/AuthContext.jsx
+// Provider Context untuk mengelola status sesi autentikasi pengguna dan token lokal secara global.
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { MOCK_USERS } from '../data/mockData';
 import { apiLogin } from '../services/api';
 
-/**
- * ============================================================================
- * Context: AuthContext (Manajemen Autentikasi Global & Sesi Pengguna)
- * ----------------------------------------------------------------------------
- * Mahasiswa: Johannes Christian Tahun (01881250050) — Frontend UI & QA
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Penjelasan Mekanika React & Konsep untuk Presentasi:
- * 1. React Context API: Menyediakan state global agar data pengguna yang login
- *    dapat diakses oleh komponen mana saja (Navbar, ProtectedRoute, Dashboard)
- *    tanpa perlu melakukan 'Prop Drilling' (mengoper props melewati banyak level).
- * 2. Lazy State Initialization: Nilai awal state diambil dari localStorage lewat
- *    fungsi callback () => { ... } agar hanya dibaca sekali saat komponen dimount,
- *    menghemat proses parsing JSON berulang-ulang.
- * 3. Side Effect (useEffect): Memantau perubahan 'currentUser'. Jika user login,
- *    datanya disinkronkan ke localStorage. Jika logout, datanya dibersihkan.
- * 4. Dual-Mode Authentication: Mendukung autentikasi via REST API backend (JWT)
- *    sekaligus fallback ke mockData lokal jika server backend sedang offline.
- * ============================================================================
- */
-
-// Membuat wadah Context untuk Autentikasi
 const AuthContext = createContext();
 
+// [Provider Sesi Autentikasi]
+// Menyimpan data pengguna aktif di localStorage dan menyediakan fungsi login/logout ke seluruh komponen.
 export function AuthProvider({ children }) {
   // 1. STATE USER AKTIF: Mengambil data pengguna dari localStorage jika ada sesi sebelumnya
   const [currentUser, setCurrentUser] = useState(() => {
@@ -46,12 +29,8 @@ export function AuthProvider({ children }) {
     }
   }, [currentUser]);
 
-  /**
-   * Fungsi Login (Dual-Mode: REST API dengan Fallback Mock Data)
-   * @param {string} username - Nama pengguna
-   * @param {string} password - Kata sandi
-   * @returns {Promise<boolean>} true jika berhasil masuk, false jika gagal
-   */
+  // [Fungsi Login Dual-Mode]
+  // Mencoba autentikasi ke server REST API terlebih dahulu, lalu fallback ke mockData lokal bila server tidak aktif.
   const login = async (username, password) => {
     setLoginError('');
     const trimmedUser = username.trim().toLowerCase();
@@ -88,10 +67,8 @@ export function AuthProvider({ children }) {
     }
   };
 
-  /**
-   * Fungsi Logout
-   * Menghapus sesi aktif dari state dan membersihkan token dari localStorage
-   */
+  // [Fungsi Logout Pengguna]
+  // Menghapus sesi login aktif dan token JWT dari memori browser.
   const logout = () => {
     setCurrentUser(null);
     setLoginError('');

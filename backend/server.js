@@ -1,21 +1,5 @@
-/**
- * ============================================================================
- * QuickDesk — Internal IT Helpdesk & Support Ticketing Portal
- * Backend REST API Server (Node.js + Express 5 + SQLite + JWT Authentication)
- * Course: Web and Mobile Application Development (Kelompok 12)
- *
- * Tim Pengembang (Semua Anggota adalah USER / Pelapor Kendala):
- * - Johannes Christian Tahun (01881250050) — Frontend UI & QA Tester
- * - Aldrich Taqi Marvel (01881250005)      — Backend API Engineer
- * - Ivan Pratama (01881250021)             — Database & Data Modeling
- * - Darren Christian Rapang (01881250011)  — System Analyst & Documentation
- *
- * Integrasi AI (Week 11):
- * - Google Gemini API (gemini-1.5-flash / gemini-2.0-flash) via Cloud REST
- * - 9Router Local Gateway (OpenAI-compatible proxy)
- * - Autonomous Local Rule-based NLP Engine (Zero-fail fallback)
- * ============================================================================
- */
+// backend/server.js
+// Server REST API QuickDesk dengan Express, SQLite, autentikasi JWT, dan triase AI.
 
 const express = require('express');
 const cors = require('cors');
@@ -25,12 +9,13 @@ const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 
-// ----------------------------------------------------------------------------
-// LOAD ENVIRONMENT VARIABLES (.env)
-// ----------------------------------------------------------------------------
-try {
-  const envPath = path.join(__dirname, '.env');
-  if (fs.existsSync(envPath)) {
+// [Loader Variabel Lingkungan]
+// Membaca file .env di folder backend agar konfigurasi secret dan API key tidak ditulis langsung di kode.
+function loadEnvConfig() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (!fs.existsSync(envPath)) return;
+
     const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
     for (const line of lines) {
       const trimmed = line.trim();
@@ -38,15 +23,16 @@ try {
       const match = trimmed.match(/^([\w.-]+)\s*=\s*(.*)?$/);
       if (match) {
         const key = match[1];
-        let val = match[2] || '';
-        val = val.trim().replace(/^['"]|['"]$/g, '');
+        const val = (match[2] || '').trim().replace(/^['"]|['"]$/g, '');
         if (!process.env[key]) process.env[key] = val;
       }
     }
+  } catch (e) {
+    console.warn('[Env] Peringatan saat membaca file .env:', e.message);
   }
-} catch (e) {
-  console.warn('[Env] Peringatan saat membaca file .env:', e.message);
 }
+
+loadEnvConfig();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -57,14 +43,14 @@ const NINEROUTER_BASE_URL = process.env.NINEROUTER_BASE_URL || 'http://127.0.0.1
 const NINEROUTER_API_KEY = process.env.NINEROUTER_API_KEY || 'sk-1ff70531225b67a1-ib7y3c-3d9e01cc';
 const NINEROUTER_MODEL = process.env.NINEROUTER_MODEL || 'gemini/gemini-1.5-flash';
 
-// ----------------------------------------------------------------------------
-// MIDDLEWARE GLOBAL
-// ----------------------------------------------------------------------------
+// [Konfigurasi Middleware Global]
+// Mengaktifkan CORS agar klien web maupun mobile dapat mengakses API serta parsing request body JSON.
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// SPA Fallback Middleware
+// [Fallback SPA Frontend]
+// Mengarahkan semua rute GET non-API ke file index.html agar navigasi client-side React Router tidak 404.
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
     return res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -72,16 +58,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// ----------------------------------------------------------------------------
-// INISIALISASI DATABASE SQLITE
-// ----------------------------------------------------------------------------
+// [Inisialisasi Database SQLite]
+// Membuka koneksi ke file quickdesk.db dan mengaktifkan constraint foreign key untuk integritas relasi tabel.
 const dbPath = path.join(__dirname, 'quickdesk.db');
 const db = new Database(dbPath);
 db.pragma('foreign_keys = ON');
 
-// ----------------------------------------------------------------------------
-// 1. SKEMA TABEL DATABASE (Users & Tickets)
-// ----------------------------------------------------------------------------
+// [Pembuatan Skema Tabel]
+// Membuat tabel users dan tickets jika belum tersedia pada database.
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,97 +99,102 @@ db.exec(`
   );
 `);
 
-// Migrasi kolom tambahan secara aman jika tabel lama sudah ada
-try { db.exec("ALTER TABLE tickets ADD COLUMN assigned_name TEXT;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN assigned_role TEXT;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN estimated_sla TEXT;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN rating INTEGER;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN satisfaction TEXT;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN feedback_text TEXT;"); } catch (e) {}
-try { db.exec("ALTER TABLE tickets ADD COLUMN resolved_at DATETIME;"); } catch (e) {}
-
-// ----------------------------------------------------------------------------
-// 2. SEED DATA AWAL (Pengisian Akun Tim & Tiket Dummy Testing)
-// ----------------------------------------------------------------------------
-const seedUser = db.prepare(`
-  INSERT OR IGNORE INTO users (username, password_hash, full_name, role)
-  VALUES (?, ?, ?, ?)
-`);
-
-const saltRounds = 10;
-const adminHash = bcrypt.hashSync('admin123', saltRounds);
-const userHash = bcrypt.hashSync('user123', saltRounds);
-
-// Seluruh anggota kelompok adalah USER / Mahasiswa (role di DB: employee):
-seedUser.run('johannes', userHash, 'Johannes Christian Tahun', 'employee');
-seedUser.run('aldrich', userHash, 'Aldrich Taqi Marvel', 'employee');
-seedUser.run('ivan', userHash, 'Ivan Pratama', 'employee');
-seedUser.run('darren', userHash, 'Darren Christian Rapang', 'employee');
-seedUser.run('user', userHash, 'Johannes Christian Tahun (Demo)', 'employee');
-
-// Akun IT Administrator:
-seedUser.run('admin', adminHash, 'Budi Santoso (Lead IT Helpdesk)', 'admin');
-
-// Seed Dummy Tickets jika tabel masih kosong
-const countTickets = db.prepare('SELECT COUNT(*) as count FROM tickets').get();
-if (countTickets.count === 0) {
-  const insertTicket = db.prepare(`
-    INSERT INTO tickets (
-      requester_id, title, category, priority, description, status,
-      assigned_name, assigned_role, estimated_sla, rating, satisfaction, feedback_text, resolved_at
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  insertTicket.run(
-    1,
-    'Koneksi Wi-Fi SSID Campus_Secure Sering Request Timeout (RTO)',
-    'Network',
-    'HIGH',
-    'Koneksi nirkabel pada Access Point lantai 2 Gedung B mengalami packet loss di atas 45%.',
-    'In Progress',
-    'Rian Pratama',
-    'Network Engineer',
-    '8 Jam Kerja (1 Hari)',
-    null, null, null, null
-  );
-
-  insertTicket.run(
-    2,
-    'Proyektor Ruang 304 Mengalami Distorsi Warna Lampu Menguning',
-    'Hardware',
-    'MEDIUM',
-    'Output proyeksi menghasilkan bias kuning pekat. Perlu penggantian unit lampu.',
-    'Resolved',
-    'Hendra Wijaya',
-    'Hardware Specialist',
-    '24 Jam Kerja (1–2 Hari)',
-    5,
-    'Sangat Puas',
-    'Respon cepat sekali! Teknisi langsung datang 30 menit setelah tiket diajukan.',
-    '2026-10-26 15:40'
-  );
-
-  insertTicket.run(
-    3,
-    'Kegagalan Sinkronisasi Autentikasi Portal Akademik (HTTP 500)',
-    'Access & Account',
-    'HIGH',
-    'Sesi login mahasiswa terputus akibat kendala cache token JWT.',
-    'Resolved',
-    'Siti Rahma',
-    'Software & Account Support',
-    '8 Jam Kerja (1 Hari)',
-    4,
-    'Puas',
-    'Akun portal sudah bisa diakses kembali untuk input KRS.',
-    '2026-10-25 16:30'
-  );
+// Migrasi aman untuk menambahkan kolom baru pada database lama tanpa menghapus data.
+const migrationCols = [
+  'assigned_name TEXT',
+  'assigned_role TEXT',
+  'estimated_sla TEXT',
+  'rating INTEGER',
+  'satisfaction TEXT',
+  'feedback_text TEXT',
+  'resolved_at DATETIME'
+];
+for (const col of migrationCols) {
+  try {
+    db.exec(`ALTER TABLE tickets ADD COLUMN ${col};`);
+  } catch (e) {}
 }
 
-// ----------------------------------------------------------------------------
-// 3. MIDDLEWARE AUTENTIKASI (JWT Token Guard)
-// ----------------------------------------------------------------------------
+// [Seeding Data Awal]
+// Mengisi akun default tim pengembang, akun admin IT, serta contoh tiket awal bila tabel masih kosong.
+function initializeSeedData() {
+  const seedUser = db.prepare(`
+    INSERT OR IGNORE INTO users (username, password_hash, full_name, role)
+    VALUES (?, ?, ?, ?)
+  `);
+
+  const saltRounds = 10;
+  const adminHash = bcrypt.hashSync('admin123', saltRounds);
+  const userHash = bcrypt.hashSync('user123', saltRounds);
+
+  seedUser.run('johannes', userHash, 'Johannes Christian Tahun', 'employee');
+  seedUser.run('aldrich', userHash, 'Aldrich Taqi Marvel', 'employee');
+  seedUser.run('ivan', userHash, 'Ivan Pratama', 'employee');
+  seedUser.run('darren', userHash, 'Darren Christian Rapang', 'employee');
+  seedUser.run('user', userHash, 'Johannes Christian Tahun (Demo)', 'employee');
+  seedUser.run('admin', adminHash, 'Budi Santoso (Lead IT Helpdesk)', 'admin');
+
+  const countTickets = db.prepare('SELECT COUNT(*) as count FROM tickets').get();
+  if (countTickets.count === 0) {
+    const insertTicket = db.prepare(`
+      INSERT INTO tickets (
+        requester_id, title, category, priority, description, status,
+        assigned_name, assigned_role, estimated_sla, rating, satisfaction, feedback_text, resolved_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    insertTicket.run(
+      1,
+      'Koneksi Wi-Fi SSID Campus_Secure Sering Request Timeout (RTO)',
+      'Network',
+      'HIGH',
+      'Koneksi nirkabel pada Access Point lantai 2 Gedung B mengalami packet loss di atas 45%.',
+      'In Progress',
+      'Rian Pratama',
+      'Network Engineer',
+      '8 Jam Kerja (1 Hari)',
+      null, null, null, null
+    );
+
+    insertTicket.run(
+      2,
+      'Proyektor Ruang 304 Mengalami Distorsi Warna Lampu Menguning',
+      'Hardware',
+      'MEDIUM',
+      'Output proyeksi menghasilkan bias kuning pekat. Perlu penggantian unit lampu.',
+      'Resolved',
+      'Hendra Wijaya',
+      'Hardware Specialist',
+      '24 Jam Kerja (1-2 Hari)',
+      5,
+      'Sangat Puas',
+      'Respon cepat sekali! Teknisi langsung datang 30 menit setelah tiket diajukan.',
+      '2026-10-26 15:40'
+    );
+
+    insertTicket.run(
+      3,
+      'Kegagalan Sinkronisasi Autentikasi Portal Akademik (HTTP 500)',
+      'Access & Account',
+      'HIGH',
+      'Sesi login mahasiswa terputus akibat kendala cache token JWT.',
+      'Resolved',
+      'Siti Rahma',
+      'Software & Account Support',
+      '8 Jam Kerja (1 Hari)',
+      4,
+      'Puas',
+      'Akun portal sudah bisa diakses kembali untuk input KRS.',
+      '2026-10-25 16:30'
+    );
+  }
+}
+
+initializeSeedData();
+
+// [Middleware Autentikasi JWT]
+// Memeriksa token Bearer pada header Authorization dan menempelkan data identitas pengguna ke req.user.
 function requireAuth(req, res, next) {
   const authHeader = req.headers['authorization'];
   if (!authHeader) {
@@ -226,9 +215,8 @@ function requireAuth(req, res, next) {
   }
 }
 
-// ----------------------------------------------------------------------------
-// 4. ENDPOINT AUTENTIKASI (Register & Login)
-// ----------------------------------------------------------------------------
+// [Endpoint Registrasi Akun]
+// Mendaftarkan pengguna baru dengan mengacak password memakai bcrypt sebelum disimpan ke tabel users.
 app.post('/api/auth/register', (req, res) => {
   const { username, password, full_name, role } = req.body;
 
@@ -262,6 +250,8 @@ app.post('/api/auth/register', (req, res) => {
   }
 });
 
+// [Endpoint Login Pengguna]
+// Memverifikasi kecocokan username dan password, lalu menerbitkan JWT dengan masa berlaku 8 jam.
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body;
 
@@ -297,9 +287,8 @@ app.post('/api/auth/login', (req, res) => {
   });
 });
 
-// ----------------------------------------------------------------------------
-// 5. ENDPOINT MANAJEMEN TIKET IT (Protected by JWT)
-// ----------------------------------------------------------------------------
+// [Endpoint Daftar Tiket]
+// Mengambil seluruh tiket untuk role admin, atau hanya tiket milik pelapor jika pengguna biasa.
 app.get('/api/tickets', requireAuth, (req, res) => {
   let query = `
     SELECT t.*, u.full_name as requester_name, u.username as requester_username
@@ -319,6 +308,8 @@ app.get('/api/tickets', requireAuth, (req, res) => {
   return res.json(rows);
 });
 
+// [Endpoint Detail Tiket]
+// Mengambil informasi lengkap 1 tiket berdasarkan ID dengan validasi kepemilikan akses.
 app.get('/api/tickets/:id', requireAuth, (req, res) => {
   const ticket = db.prepare(`
     SELECT t.*, u.full_name as requester_name, u.username as requester_username
@@ -338,6 +329,8 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
   return res.json(ticket);
 });
 
+// [Endpoint Buat Tiket Baru]
+// Menyimpan laporan baru sekaligus menetapkan teknisi spesialis dan target SLA otomatis sesuai kategori dan prioritas.
 app.post('/api/tickets', requireAuth, (req, res) => {
   const { title, category, priority, description, estimated_sla, assigned_name, assigned_role } = req.body;
 
@@ -360,7 +353,7 @@ app.post('/api/tickets', requireAuth, (req, res) => {
     defaultTechRole = 'Software & Account Support';
   }
 
-  const sla = estimated_sla || (priority === 'URGENT' ? '2 – 4 Jam' : priority === 'HIGH' ? '8 Jam Kerja (1 Hari)' : '24 Jam');
+  const sla = estimated_sla || (priority === 'URGENT' ? '2 - 4 Jam' : priority === 'HIGH' ? '8 Jam Kerja (1 Hari)' : '24 Jam');
 
   const stmt = db.prepare(`
     INSERT INTO tickets (
@@ -379,6 +372,8 @@ app.post('/api/tickets', requireAuth, (req, res) => {
   });
 });
 
+// [Endpoint Perbarui Tiket]
+// Memperbarui data atau status pengerjaan tiket. Perubahan status hanya diizinkan untuk role admin.
 app.patch('/api/tickets/:id', requireAuth, (req, res) => {
   const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(req.params.id);
   if (!ticket) {
@@ -416,6 +411,8 @@ app.patch('/api/tickets/:id', requireAuth, (req, res) => {
   });
 });
 
+// [Endpoint Feedback Kepuasan Pelapor]
+// Menyimpan rating 1 sampai 5 bintang beserta ulasan teks setelah tiket diselesaikan oleh teknisi.
 app.patch('/api/tickets/:id/feedback', requireAuth, (req, res) => {
   const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(req.params.id);
   if (!ticket) {
@@ -443,6 +440,8 @@ app.patch('/api/tickets/:id/feedback', requireAuth, (req, res) => {
   });
 });
 
+// [Endpoint Hapus Tiket]
+// Menghapus tiket secara permanen dari database khusus untuk pengguna dengan role admin.
 app.delete('/api/tickets/:id', requireAuth, (req, res) => {
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Akses ditolak: Hanya IT Admin yang berwenang menghapus tiket dari sistem.' });
@@ -458,13 +457,8 @@ app.delete('/api/tickets/:id', requireAuth, (req, res) => {
   return res.json({ message: 'Tiket berhasil dihapus secara permanen.' });
 });
 
-// ----------------------------------------------------------------------------
-// 6. AI SERVICE & ENDPOINT — QuickDesk AI Ticket Triage & Priority Assistant
-// ----------------------------------------------------------------------------
-
-/**
- * 1. Panggilan ke Google Gemini API Asli (Google Generative Language REST)
- */
+// [Klien Google Gemini Cloud API]
+// Mengirimkan judul dan deskripsi kendala ke model Gemini API untuk mendapatkan klasifikasi JSON terstruktur.
 async function callGoogleGeminiAPI(title, description) {
   const apiKey = GEMINI_API_KEY;
   if (!apiKey) return null;
@@ -515,9 +509,8 @@ Return strictly valid JSON with this exact schema:
   };
 }
 
-/**
- * 2. Panggilan ke 9Router AI Gateway (Local OpenAI-Compatible Proxy)
- */
+// [Klien Proxy 9Router Gateway]
+// Jalur cadangan AI melalui proxy lokal berformat OpenAI-compatible dengan timeout cepat 2.5 detik.
 async function callNineRouterAPI(title, description) {
   const url = `${NINEROUTER_BASE_URL.replace(/\/+$/, '')}/chat/completions`;
 
@@ -528,7 +521,7 @@ Ticket Title: ${title}
 Ticket Description: ${description}`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500); // 2.5s fast timeout
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
 
   try {
     const response = await fetch(url, {
@@ -565,9 +558,8 @@ Ticket Description: ${description}`;
   }
 }
 
-/**
- * 3. Mesin NLP Cerdas Lokal (Autonomous Fallback Tanpa Kuota / 100% Anti-Gagal)
- */
+// [Mesin Triase Heuristik Lokal]
+// Menganalisis kata kunci keluhan secara lokal tanpa bergantung pada jaringan agar fitur AI tetap berjalan offline.
 function localRuleBasedTriage(title, description) {
   const text = ((title || '') + ' ' + (description || '')).toLowerCase();
 
@@ -619,7 +611,6 @@ function localRuleBasedTriage(title, description) {
     priority = 'MEDIUM';
     suggestedResolution = 'Periksa konfigurasi aplikasi, dependency packages, dan file log error server.';
   } else {
-    // Default Hardware & Lab Technician (termasuk meja, kursi, kabel, stopkontak, ac, lampu, papan, proyektor, monitor, pc, printer, rusak, patah, dll.)
     category = 'Hardware';
     priority = (text.includes('mati total') || text.includes('terbakar') || text.includes('patah') || text.includes('rusak parah')) ? 'HIGH' : 'MEDIUM';
     suggestedResolution = 'Periksa kondisi fisik inventaris laboratorium/kelas dan jadwalkan perbaikan oleh tim teknisi perangkat keras.';
@@ -633,13 +624,8 @@ function localRuleBasedTriage(title, description) {
   };
 }
 
-/**
- * POST /api/ai/triage
- * Endpoint Terpadu Triage AI:
- * 1. Coba Google Gemini Cloud API jika ada GEMINI_API_KEY
- * 2. Coba 9Router Gateway lokal jika aktif
- * 3. Fallback instan ke QuickDesk Local Engine jika offline
- */
+// [Endpoint Triase AI Terpadu]
+// Mengorkestrasi panggilan berjenjang dari Gemini Cloud -> 9Router -> Mesin Lokal sehingga selalu menghasilkan rekomendasi kategori dan prioritas.
 app.post('/api/ai/triage', async (req, res) => {
   const { title, description } = req.body;
 
@@ -649,7 +635,6 @@ app.post('/api/ai/triage', async (req, res) => {
 
   let result = null;
 
-  // 1. Coba Google Gemini API resmi
   if (GEMINI_API_KEY) {
     try {
       result = await callGoogleGeminiAPI(title, description);
@@ -658,16 +643,14 @@ app.post('/api/ai/triage', async (req, res) => {
     }
   }
 
-  // 2. Coba 9Router jika Gemini belum menghasilkan jawaban
   if (!result) {
     try {
       result = await callNineRouterAPI(title, description);
     } catch (err) {
-      // 9Router tidak aktif atau timeout
+      // Lanjut ke fallback lokal jika gateway tidak aktif
     }
   }
 
-  // 3. Fallback lokal anti-gagal
   if (!result) {
     result = localRuleBasedTriage(title, description);
   }
@@ -688,9 +671,8 @@ app.post('/api/ai/triage', async (req, res) => {
   });
 });
 
-// ----------------------------------------------------------------------------
-// 7. HEALTH CHECK ENDPOINT
-// ----------------------------------------------------------------------------
+// [Endpoint Pemeriksaan Kesehatan Server]
+// Mengembalikan status operasional server dan konfigurasi AI untuk pengecekan konektivitas oleh klien.
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
@@ -708,7 +690,7 @@ if (require.main === module) {
     if (GEMINI_API_KEY) {
       console.log(`[QuickDesk AI] Google Gemini API Aktif (Model: ${GEMINI_MODEL})`);
     } else {
-      console.log(`[QuickDesk AI] Mode Hybrid Fallback Siap (Masukkan GEMINI_API_KEY di .env untuk Cloud AI)`);
+      console.log('[QuickDesk AI] Mode Hybrid Fallback Siap (Masukkan GEMINI_API_KEY di .env untuk Cloud AI)');
     }
   });
 }

@@ -1,4 +1,6 @@
-// mobile/app/index.js — QuickDesk Mobile Dashboard (Exact 1:1 Website Layout & Theme Parity)
+// mobile/app/index.js
+// Layar dashboard utama QuickDesk Mobile dengan kartu statistik, filter antrean, dan pencarian tiket.
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   ActivityIndicator,
@@ -23,7 +25,8 @@ import {
   BookOpen,
   Calendar,
   Wrench,
-  User as UserIcon
+  User as UserIcon,
+  X
 } from "lucide-react-native";
 import { apiRequest } from "../lib/api";
 import { getUser, clearSession } from "../lib/session";
@@ -81,7 +84,8 @@ export default function MobileDashboardScreen() {
     await clearSession();
   };
 
-  // Load Remote / Local Data
+  // [Layar Dashboard Utama Mobile]
+  // Memuat daftar tiket dari server dan menyaring tampilan berdasarkan role serta pencarian pengguna.
   const loadTickets = useCallback(async () => {
     try {
       const data = await apiRequest("/api/tickets");
@@ -319,7 +323,7 @@ export default function MobileDashboardScreen() {
                   />
                   {searchQuery ? (
                     <Pressable hitSlop={8} onPress={() => setSearchQuery("")}>
-                      <Text style={{ color: colors.textMuted, fontSize: 12 }}>✕</Text>
+                      <X size={14} color={colors.textMuted} />
                     </Pressable>
                   ) : null}
                 </View>

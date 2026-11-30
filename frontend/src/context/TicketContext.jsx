@@ -1,26 +1,13 @@
+// frontend/src/context/TicketContext.jsx
+// Provider Context untuk pengelolaan daftar tiket, penugasan teknisi spesialis, SLA, dan feedback CSAT.
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_TICKETS, SLA_MATRIX, IT_SPECIALISTS } from '../data/mockData';
 
-/**
- * ============================================================================
- * Context: TicketContext (Manajemen State Tiket IT Helpdesk Secara Global)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Fitur Tambahan Sesuai Feedback Dosen:
- * 1. Role-based IT Support Assignment (Otomatis & Manual oleh Admin)
- * 2. SLA Matrix (Estimasi Waktu Selesai berdasarkan Urgency)
- * 3. Feedback Kepuasan & Rating Bintang (⭐⭐⭐⭐⭐) untuk tiket yang Resolved
- * 4. Auto-Sanitization Data Fisik/Fasilitas (Hardware & Lab Support)
- * ============================================================================
- */
-
 const TicketContext = createContext();
 
-/**
- * Helper: Sanitasi & Normalisasi data tiket lama jika terdapat keluhan fisik
- * (meja, kursi, stopkontak, kabel, proyektor) yang sempat keliru terkategori Software
- */
+// [Normalisasi & Sanitasi Tiket]
+// Memastikan tiket perangkat keras fisik atau ulasan lama yang tidak konsisten tetap terkategori dengan benar.
 const sanitizeTickets = (list) => {
   if (!Array.isArray(list)) return [];
   return list.map((t) => {
@@ -85,9 +72,8 @@ export function TicketProvider({ children }) {
     localStorage.setItem('quickdesk_tickets_db', JSON.stringify(tickets));
   }, [tickets]);
 
-  /**
-   * Helper: Menentukan teknisi spesialis berdasarkan kategori kendala
-   */
+  // [Penentu Teknisi Spesialis]
+  // Memetakan kategori kendala ke teknisi IT yang paling sesuai.
   const getSpecialistByCategory = (category) => {
     const cat = (category || '').toLowerCase();
     if (
@@ -110,12 +96,8 @@ export function TicketProvider({ children }) {
     return { name: 'Siti Rahma', role: 'Software & Account Support' };
   };
 
-  /**
-   * Fungsi Menambahkan Tiket Baru
-   * @param {Object} formData - Objek isian form (title, category, priority, description)
-   * @param {Object} currentUser - Objek data akun pelapor yang sedang login
-   * @returns {Object} Tiket baru yang berhasil dibuat
-   */
+  // [Pembuat Tiket Baru]
+  // Menyusun objek tiket lengkap dengan nomor ID, teknisi, dan estimasi SLA lalu menyimpannya ke state global.
   const addTicket = (formData, currentUser) => {
     // Generate ID tiket berurutan (Contoh: TCK-107)
     const nextNum = 100 + tickets.length + 1;
@@ -161,11 +143,8 @@ export function TicketProvider({ children }) {
     return newTicket;
   };
 
-  /**
-   * Fungsi Memperbarui Status Tiket (Khusus IT Admin)
-   * @param {string} ticketId - ID tiket (misal: TCK-101)
-   * @param {string} newStatus - Status baru (OPEN / IN_PROGRESS / RESOLVED)
-   */
+  // [Pembaru Status Tiket]
+  // Mengubah status penanganan tiket dan mencatat waktu penyelesaian saat status menjadi Resolved.
   const updateTicketStatus = (ticketId, newStatus) => {
     const statusUpper = newStatus.toUpperCase();
     const now = new Date();
@@ -205,11 +184,8 @@ export function TicketProvider({ children }) {
     );
   };
 
-  /**
-   * Fungsi Submit Rating Bintang & Review Kepuasan Pengguna
-   * @param {string} ticketId - ID tiket
-   * @param {Object} reviewData - { rating: 1-5, satisfaction: string, feedbackText: string }
-   */
+  // [Penyimpan Feedback CSAT]
+  // Menyimpan rating bintang dan ulasan tertulis dari pelapor ke tiket terkait.
   const submitFeedback = (ticketId, reviewData) => {
     setTickets((prev) =>
       prev.map((t) =>

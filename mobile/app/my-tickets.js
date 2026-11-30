@@ -1,4 +1,6 @@
-// mobile/app/my-tickets.js — Riwayat Tiket Saya (Exact 1:1 Parity with MyTicketsPage.jsx)
+// mobile/app/my-tickets.js
+// Layar daftar riwayat tiket kendala IT lengkap dengan status SLA, ulasan kepuasan CSAT, dan navigasi detail.
+
 import { useState, useEffect, useCallback } from "react";
 import {
   ActivityIndicator,
@@ -13,6 +15,15 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  Inbox,
+  Calendar,
+  Wrench,
+  Clock,
+  MapPin,
+  Star,
+  ChevronRight
+} from "lucide-react-native";
 import { apiRequest } from "../lib/api";
 import { getUser, clearSession } from "../lib/session";
 import { normalizeTicket } from "../lib/normalize";
@@ -66,6 +77,8 @@ export default function MyTicketsScreen() {
     await clearSession();
   };
 
+  // [Pengambil Riwayat Tiket]
+  // Mengambil data tiket dari server API dan menormalisasi propertinya untuk daftar riwayat.
   const loadTickets = useCallback(async () => {
     try {
       const data = await apiRequest("/api/tickets");
@@ -108,6 +121,8 @@ export default function MyTicketsScreen() {
     setReviewText(ticket.feedbackText || "");
   };
 
+  // [Penyimpan Ulasan Layanan]
+  // Mengirim rating bintang serta komentar pelapor ke server lalu memperbarui daftar tiket di layar.
   const handleSaveReview = async (ticketId) => {
     setIsSavingReview(true);
     try {
@@ -223,7 +238,9 @@ export default function MyTicketsScreen() {
               { backgroundColor: colors.cardBg, borderColor: colors.border }
             ]}
           >
-            <Text style={{ fontSize: 32, marginBottom: 8 }}>📭</Text>
+            <View style={{ marginBottom: 10 }}>
+              <Inbox size={32} color={colors.textMuted} strokeWidth={1.6} />
+            </View>
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
               Belum Ada Tiket
             </Text>
@@ -325,7 +342,7 @@ export default function MyTicketsScreen() {
                 ]}
               >
                 <View style={styles.metaRowItem}>
-                  <Text style={styles.metaIcon}>📅</Text>
+                  <Calendar size={14} color={colors.textMuted} strokeWidth={2} />
                   <Text style={[styles.metaText, { color: colors.textMuted }]}>
                     Diajukan:{" "}
                     <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
@@ -335,7 +352,7 @@ export default function MyTicketsScreen() {
                 </View>
 
                 <View style={styles.metaRowItem}>
-                  <Text style={styles.metaIcon}>🔧</Text>
+                  <Wrench size={14} color={colors.textMuted} strokeWidth={2} />
                   <Text style={[styles.metaText, { color: colors.textMuted }]}>
                     Teknisi:{" "}
                     <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
@@ -346,18 +363,18 @@ export default function MyTicketsScreen() {
                 </View>
 
                 <View style={styles.metaRowItem}>
-                  <Text style={styles.metaIcon}>⏱️</Text>
+                  <Clock size={14} color={colors.textMuted} strokeWidth={2} />
                   <Text style={[styles.metaText, { color: colors.textMuted }]}>
                     Target SLA:{" "}
                     <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
-                      {item.estimatedSla || "4–8 Jam"}
+                      {item.estimatedSla || "4-8 Jam"}
                     </Text>
                   </Text>
                 </View>
 
                 {item.location ? (
                   <View style={styles.metaRowItem}>
-                    <Text style={styles.metaIcon}>📍</Text>
+                    <MapPin size={14} color={colors.textMuted} strokeWidth={2} />
                     <Text style={[styles.metaText, { color: colors.textMuted }]}>
                       Lokasi:{" "}
                       <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
@@ -383,11 +400,21 @@ export default function MyTicketsScreen() {
                     }
                   ]}
                 >
-                  <Text style={{ fontSize: 13 }}>
-                    {"⭐".repeat(item.rating)}{" "}
-                    <Text style={{ fontWeight: "700" }}>{item.rating}.0 / 5.0</Text>
-                    {item.satisfaction ? ` • ${item.satisfaction}` : ""}
-                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          size={13}
+                          fill={s <= item.rating ? "#eab308" : "none"}
+                          color={s <= item.rating ? "#eab308" : "#cbd5e1"}
+                        />
+                      ))}
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: "700", color: colors.textPrimary }}>
+                      {item.rating}.0 / 5.0{item.satisfaction ? ` - ${item.satisfaction}` : ""}
+                    </Text>
+                  </View>
                   {item.feedbackText ? (
                     <Text
                       style={[
@@ -440,19 +467,32 @@ export default function MyTicketsScreen() {
                             }
                           ]}
                         >
-                          <Text
-                            style={[
-                              styles.starChipText,
-                              {
-                                color:
-                                  reviewRating === star
-                                    ? colors.primaryText
-                                    : colors.textPrimary
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                            <Star
+                              size={12}
+                              fill={star <= reviewRating ? "#eab308" : "none"}
+                              color={
+                                reviewRating === star
+                                  ? colors.primaryText
+                                  : star <= reviewRating
+                                  ? "#eab308"
+                                  : colors.textMuted
                               }
-                            ]}
-                          >
-                            ⭐ {star}
-                          </Text>
+                            />
+                            <Text
+                              style={[
+                                styles.starChipText,
+                                {
+                                  color:
+                                    reviewRating === star
+                                      ? colors.primaryText
+                                      : colors.textPrimary
+                                }
+                              ]}
+                            >
+                              {star}
+                            </Text>
+                          </View>
                         </Pressable>
                       ))}
                     </View>
@@ -518,6 +558,8 @@ export default function MyTicketsScreen() {
                     style={[
                       styles.btnOpenReview,
                       {
+                        flexDirection: "row",
+                        gap: 6,
                         backgroundColor: isDarkMode
                           ? "rgba(250, 204, 21, 0.15)"
                           : "#eff6ff",
@@ -525,24 +567,27 @@ export default function MyTicketsScreen() {
                       }
                     ]}
                   >
+                    <Star size={14} color="#eab308" fill="#eab308" />
                     <Text
                       style={[
                         styles.btnOpenReviewText,
                         { color: isDarkMode ? "#facc15" : "#2563eb" }
                       ]}
                     >
-                      ⭐ Beri Ulasan & Rating Layanan
+                      Beri Ulasan &amp; Rating Layanan
                     </Text>
                   </Pressable>
                 )
               ) : null}
 
-              {/* View Full Detail Button */}
+              {/* Tombol Detail Tiket */}
               <Pressable
                 onPress={() => router.push(`/ticket/${item.id}`)}
                 style={[
                   styles.btnDetail,
                   {
+                    flexDirection: "row",
+                    gap: 6,
                     backgroundColor: colors.secondaryBg,
                     borderColor: colors.secondaryBorder
                   }
@@ -554,8 +599,9 @@ export default function MyTicketsScreen() {
                     { color: colors.secondaryText }
                   ]}
                 >
-                  Lihat Detail Lengkap ➜
+                  Lihat Detail Lengkap
                 </Text>
+                <ChevronRight size={14} color={colors.secondaryText} />
               </Pressable>
             </View>
           );

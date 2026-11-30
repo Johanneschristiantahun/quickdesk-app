@@ -1,3 +1,6 @@
+// frontend/src/components/Navbar.jsx
+// Bilah navigasi atas aplikasi web QuickDesk dengan menu per role dan pengatur tema gelap/terang.
+
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -15,19 +18,8 @@ import {
 } from 'lucide-react';
 import '../styles/Navbar.css';
 
-/**
- * ============================================================================
- * Komponen: Navbar (Bilah Navigasi Utama Sistem QuickDesk)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Pembaruan:
- * - Menambahkan tombol toggle Mode Gelap / Mode Terang (Dark/Light Mode)
- * - Persistensi tema ke localStorage dan class .dark-mode pada <html>
- * - Menampilkan profil pengguna & role pill
- * ============================================================================
- */
-
+// [Komponen Navigasi Utama]
+// Menampilkan menu navigasi dinamis (admin atau pengguna), toggle tema, dan tombol keluar.
 export default function Navbar() {
   const { currentUser, logout, isAdmin } = useAuth();
   const navigate = useNavigate();

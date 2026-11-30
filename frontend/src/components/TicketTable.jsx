@@ -1,3 +1,6 @@
+// frontend/src/components/TicketTable.jsx
+// Komponen tabel tiket interaktif dengan pencarian, filter status/kategori/urgensi, dan aksi status admin.
+
 import React, { useState } from 'react';
 import { 
   Search, 
@@ -9,21 +12,6 @@ import {
 } from 'lucide-react';
 import { TICKET_CATEGORIES } from '../data/mockData';
 
-/**
- * ============================================================================
- * Komponen: TicketTable (Tabel Data Interaktif & Filter Multi-Kriteria)
- * ----------------------------------------------------------------------------
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Refactoring v3.2:
- * 1. Zero Horizontal Scrollbar Layout (Tepat 8 Kolom, Tanpa Duplikasi Admin)
- * 2. Status Kolom Terpadu (Badge untuk User, Interactive Status Select untuk Admin)
- * 3. Format SLA Ringkas Sebaris dengan Tanggal
- * 4. Input Pencarian Bebas Squiggle (spellCheck={false})
- * ============================================================================
- */
-
-// Pemetaan Label Human-Friendly untuk Enums
 const STATUS_LABELS = {
   OPEN: 'Open',
   IN_PROGRESS: 'In Progress',
@@ -37,14 +25,15 @@ const PRIORITY_LABELS = {
   LOW: 'Low'
 };
 
-/**
- * Helper: Memformat string SLA agar ringkas sebaris di dalam sel tabel
- */
+// [Pemformat Teks SLA]
+// Menghapus teks dalam tanda kurung agar estimasi SLA tampil ringkas di dalam sel tabel.
 const formatSlaDisplay = (sla) => {
   if (!sla) return '24 Jam';
   return sla.replace(/\s*\([^)]*\)/g, '').trim();
 };
 
+// [Komponen Tabel Daftar Tiket]
+// Menyaring dan menampilkan seluruh tiket beserta kontrol perubahan status khusus admin.
 export default function TicketTable({ tickets, isAdmin = false, onStatusChange, onAssignTechnician }) {
   // State Filter Interaktif
   const [filterStatus, setFilterStatus] = useState('ALL');
@@ -242,7 +231,7 @@ export default function TicketTable({ tickets, isAdmin = false, onStatusChange, 
                       </div>
                     ) : (
                       <span className="unrated-text">
-                        {ticket.status === 'RESOLVED' ? 'Menunggu Review' : '—'}
+                        {ticket.status === 'RESOLVED' ? 'Menunggu Review' : '-'}
                       </span>
                     )}
                   </td>

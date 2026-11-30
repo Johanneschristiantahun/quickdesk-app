@@ -1,27 +1,17 @@
-/**
- * ============================================================================
- * QuickDesk — Frontend REST API Service Client (Dual-Mode Architecture)
- * ----------------------------------------------------------------------------
- * Mahasiswa: Johannes Christian Tahun (01881250050)
- * Capstone Project: QuickDesk (Kelompok 12)
- *
- * Fitur:
- * 1. Mendukung VITE_API_URL untuk deployment production di Vercel (Render backend).
- * 2. Menyertakan header Authorization: Bearer <token> secara otomatis.
- * 3. Graceful fallback: Jika backend offline/unreachable, memicu fallback ke mockData.
- * ============================================================================
- */
+// frontend/src/services/api.js
+// Klien REST API untuk komunikasi frontend web dengan backend Express beserta fallback offline.
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
+// [Pembuat Header Autentikasi JWT]
+// Mengambil token JWT tersimpan di localStorage untuk disisipkan ke header Authorization request.
 function getAuthHeader() {
   const token = localStorage.getItem('quickdesk_jwt_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-/**
- * 1. Cek kesehatan koneksi backend API
- */
+// [Pengecek Kesehatan Server Backend]
+// Memastikan API backend aktif sebelum menjalankan permintaan utama.
 export async function checkBackendHealth() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/health`, {
@@ -37,9 +27,8 @@ export async function checkBackendHealth() {
   }
 }
 
-/**
- * 2. Login pengguna ke Backend API (JWT)
- */
+// [Autentikasi Login API]
+// Mengirim kredensial pengguna ke server backend dan menyimpan token JWT bila login berhasil.
 export async function apiLogin(username, password) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
@@ -60,9 +49,8 @@ export async function apiLogin(username, password) {
   }
 }
 
-/**
- * 3. Mengambil seluruh daftar tiket dari Backend API
- */
+// [Pengambil Daftar Tiket API]
+// Mengambil daftar tiket dari server sesuai hak akses akun yang sedang masuk.
 export async function apiFetchTickets() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/tickets`, {
@@ -81,9 +69,8 @@ export async function apiFetchTickets() {
   }
 }
 
-/**
- * 4. Membuat tiket baru di Backend API
- */
+// [Pembuat Tiket Baru API]
+// Mengirim data keluhan pengguna ke endpoint backend untuk disimpan di database SQLite.
 export async function apiCreateTicket(ticketPayload) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/tickets`, {
@@ -102,9 +89,8 @@ export async function apiCreateTicket(ticketPayload) {
   }
 }
 
-/**
- * 5. Update status tiket (Admin)
- */
+// [Pembaru Status Tiket (Admin)]
+// Mengubah status pengerjaan tiket di server khusus oleh IT Admin.
 export async function apiUpdateTicketStatus(ticketId, status) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/tickets/${ticketId}`, {
@@ -123,9 +109,8 @@ export async function apiUpdateTicketStatus(ticketId, status) {
   }
 }
 
-/**
- * 6. Mengirim feedback dan rating bintang untuk tiket yang sudah Resolved
- */
+// [Pengirim Rating dan Ulasan CSAT]
+// Menyimpan penilaian kepuasan pelapor setelah tiket berstatus Resolved.
 export async function apiSubmitFeedback(ticketId, rating, feedbackText) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/tickets/${ticketId}/feedback`, {
@@ -144,9 +129,8 @@ export async function apiSubmitFeedback(ticketId, rating, feedbackText) {
   }
 }
 
-/**
- * 7. AI Ticket Triage Assistant
- */
+// [Asisten Triase AI]
+// Meminta backend mengklasifikasikan kategori, prioritas, dan langkah awal masalah lewat Gemini atau fallback lokal.
 export async function apiAITriage(title, description) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/ai/triage`, {
