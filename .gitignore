@@ -19,3 +19,7 @@ Thumbs.db
 # Sensitive environment variables
 .env.local
 .env.production
+
+# Python artifacts
+__pycache__/
+*.pyc

@@ -71,10 +71,15 @@ def create_run(text, bold=False, italic=False, size_pt=11, font="Times New Roman
         t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
     return r
 
-def create_p(runs, align="left", space_before=40, space_after=80, line_spacing=276, left_indent=0):
+def create_p(runs, align="left", space_before=40, space_after=80, line_spacing=276, left_indent=0, keep_next=False, page_break_before=False):
     p = ET.Element(wtag("p"))
     pPr = ET.SubElement(p, wtag("pPr"))
     
+    if keep_next:
+        ET.SubElement(pPr, wtag("keepNext"))
+    if page_break_before:
+        ET.SubElement(pPr, wtag("pageBreakBefore"))
+        
     if align != "left":
         jc = ET.SubElement(pPr, wtag("jc"))
         jc.set(wtag("val"), align)
@@ -91,6 +96,13 @@ def create_p(runs, align="left", space_before=40, space_after=80, line_spacing=2
         
     for r in runs:
         p.append(r)
+    return p
+
+def create_page_break_p():
+    p = ET.Element(wtag("p"))
+    r = ET.SubElement(p, wtag("r"))
+    br = ET.SubElement(r, wtag("br"))
+    br.set(wtag("type"), "page")
     return p
 
 def create_header_table(fields):
@@ -120,8 +132,9 @@ def create_header_table(fields):
         tr = ET.SubElement(tbl, wtag("tr"))
         trPr = ET.SubElement(tr, wtag("trPr"))
         trHeight = ET.SubElement(trPr, wtag("trHeight"))
-        trHeight.set(wtag("val"), "340")
+        trHeight.set(wtag("val"), "360")
         
+        # cell 1 (label) - 11 pt Bold
         tc1 = ET.SubElement(tr, wtag("tc"))
         tcPr1 = ET.SubElement(tc1, wtag("tcPr"))
         tcW1 = ET.SubElement(tcPr1, wtag("tcW"))
@@ -137,8 +150,9 @@ def create_header_table(fields):
         sp1.set(wtag("after"), "40")
         sp1.set(wtag("line"), "240")
         sp1.set(wtag("lineRule"), "auto")
-        p1.append(create_run(label, bold=True, size_pt=10.5))
+        p1.append(create_run(label, bold=True, size_pt=11))
         
+        # cell 2 (value) - 11 pt Regular
         tc2 = ET.SubElement(tr, wtag("tc"))
         tcPr2 = ET.SubElement(tc2, wtag("tcPr"))
         tcW2 = ET.SubElement(tcPr2, wtag("tcW"))
@@ -170,7 +184,7 @@ def create_header_table(fields):
             sp2.set(wtag("after"), "40" if idx == len(val_lines)-1 else "20")
             sp2.set(wtag("line"), "240")
             sp2.set(wtag("lineRule"), "auto")
-            p2.append(create_run(vl, bold=False, size_pt=10.5))
+            p2.append(create_run(vl, bold=False, size_pt=11))
             
     return tbl
 
@@ -301,7 +315,6 @@ def create_image_drawing_p(rid, cx, cy, doc_id, name):
     
     return p
 
-# Evidence Mapping: code -> image file in Final Project Evidence
 EVIDENCE_MAP = {
     "A2": ("Screenshot 1.jpeg", "media/image_A2.jpeg", "rId101", 101),
     "B3": ("Struktur Monorepo Bersih.png", "media/image_B3.png", "rId102", 102),
@@ -540,12 +553,17 @@ def build_document(evid_dir):
     root = ET.Element(wtag("document"))
     body = ET.SubElement(root, wtag("body"))
     
-    # 1. Document Title
-    body.append(create_p([create_run("Undergraduate Final Project Report", bold=True, size_pt=14)], align="center", space_before=100, space_after=40))
-    body.append(create_p([create_run("Web and Mobile Application Development (Semester 4, 2026, UPH)", bold=False, size_pt=11.5)], align="center", space_before=0, space_after=120))
-    body.append(create_p([create_run("DOKUMEN BUKTI RUBRIK PENILAIAN CAPSTONE PROJECT (UAS)", bold=True, size_pt=15)], align="center", space_before=40, space_after=160))
+    # -------------------------------------------------------------
+    # COVER / HEADER
+    # Heading: 14 pt Bold
+    # Sub Heading: 12 pt Regular
+    # Title / Topic: 12 pt Bold
+    # -------------------------------------------------------------
+    body.append(create_p([create_run("UNDERGRADUATE FINAL PROJECT REPORT", bold=True, size_pt=14)], align="center", space_before=180, space_after=50, keep_next=True))
+    body.append(create_p([create_run("Web and Mobile Application Development (Semester 4, 2026, UPH)", bold=False, size_pt=12)], align="center", space_before=0, space_after=60, keep_next=True))
+    body.append(create_p([create_run("DOKUMEN BUKTI RUBRIK PENILAIAN CAPSTONE PROJECT (UAS)", bold=True, size_pt=12)], align="center", space_before=30, space_after=200, keep_next=True))
     
-    # 2. Header Table (identical to Lab 4)
+    # Header Table: 11 pt Bold / 11 pt Regular
     fields = [
         ("Mata Kuliah:", "Web and Mobile Application Development (Semester 4, 2026, UPH)"),
         ("Judul Proyek:", "QuickDesk - Internal IT Helpdesk & Support Portal"),
@@ -558,23 +576,37 @@ def build_document(evid_dir):
         ("Evaluasi Mandiri:", "Level 4 (Excellent) - 100% Pemenuhan Kriteria Rubrik (Grade A)")
     ]
     body.append(create_header_table(fields))
-    body.append(create_p([create_run("")], space_before=80, space_after=120))
     
-    # 3. Add Criteria Sections
+    # Dedicated page break after Cover Page
+    body.append(create_page_break_p())
+    
+    # -------------------------------------------------------------
+    # CRITERIA SECTIONS
+    # Major Section Heading: 14 pt Bold
+    # Topic / Criterion: 12 pt Bold
+    # Sub-label & Header: 11 pt Bold
+    # Body Text: 11 pt Regular (Line spacing 1.15, space before 30, after 80)
+    # -------------------------------------------------------------
     for item in CRITERIA_DATA:
+        # Major Section Heading: 14 pt Bold
         if item["section"]:
-            body.append(create_p([create_run(item["section"], bold=True, size_pt=13)], space_before=200, space_after=80))
+            body.append(create_p([create_run(item["section"], bold=True, size_pt=14)], space_before=360, space_after=120, keep_next=True))
             
-        body.append(create_p([create_run(item["title"], bold=True, size_pt=12)], space_before=140, space_after=40))
+        # Topic / Criterion Heading: 12 pt Bold
+        body.append(create_p([create_run(item["title"], bold=True, size_pt=12)], space_before=200, space_after=60, keep_next=True))
         
+        # Evaluasi Mandiri: 11 pt Bold
         body.append(create_p([
             create_run("Evaluasi Mandiri: ", bold=True, size_pt=11),
             create_run(item["self_assessed"], bold=False, size_pt=11)
-        ], space_before=20, space_after=60))
+        ], space_before=30, space_after=50, keep_next=True))
         
-        body.append(create_p([create_run("Deskripsi & Justifikasi Pemenuhan Teknis:", bold=True, size_pt=11)], space_before=40, space_after=40))
+        # Deskripsi Header: 11 pt Bold
+        body.append(create_p([create_run("Deskripsi & Justifikasi Pemenuhan Teknis:", bold=True, size_pt=11)], space_before=40, space_after=30, keep_next=True))
+        
+        # Body text: 11 pt Regular
         for para_text in item["desc"]:
-            body.append(create_p([create_run(para_text, size_pt=11)], space_before=20, space_after=60, line_spacing=276))
+            body.append(create_p([create_run(para_text, size_pt=11)], space_before=30, space_after=80, line_spacing=276))
             
         code = item["code"]
         if code in EVIDENCE_MAP:
@@ -586,8 +618,11 @@ def build_document(evid_dir):
         else:
             body.append(create_screenshot_box(code, item["box_guide"]))
             
-        body.append(create_p([create_run(item["caption"], italic=True, size_pt=10)], align="center", space_before=60, space_after=40))
-        body.append(create_p([create_run(item["ref"], bold=False, italic=True, size_pt=9.5)], space_before=20, space_after=140))
+        # Caption: 10.5 pt Italic
+        body.append(create_p([create_run(item["caption"], italic=True, size_pt=10.5)], align="center", space_before=60, space_after=40, keep_next=True))
+        
+        # Reference: 10 pt Regular/Italic (generous enter before next topic)
+        body.append(create_p([create_run(item["ref"], bold=False, italic=True, size_pt=10)], space_before=20, space_after=240))
         
     # Section Setup (Letter, 1-inch margins)
     sectPr = ET.SubElement(body, wtag("sectPr"))
@@ -609,39 +644,36 @@ def build_document(evid_dir):
 def main():
     evid_dir = r"C:\Users\joech\Downloads\Final Project Evidence"
     repo_docx = r"C:\Users\joech\Downloads\University\01_Courses_and_Academics\Web and Mobile Application Development\00_PROYEK_CAPSTONE_QUICKDESK\docs\Bukti_Rubrik_UAS_Kelompok12.docx"
+    repo_alt_docx = r"C:\Users\joech\Downloads\University\01_Courses_and_Academics\Web and Mobile Application Development\00_PROYEK_CAPSTONE_QUICKDESK\docs\UNDERGRADUATE FINAL PROJECT REPORT.docx"
     dl_docx = r"C:\Users\joech\Downloads\Bukti_Rubrik_UAS_Kelompok12.docx"
+    dl_alt_docx = r"C:\Users\joech\Downloads\UNDERGRADUATE FINAL PROJECT REPORT.docx"
     docs_evid_dir = r"C:\Users\joech\Downloads\University\01_Courses_and_Academics\Web and Mobile Application Development\00_PROYEK_CAPSTONE_QUICKDESK\docs\evidence"
     
-    # Copy evidence to docs/evidence in repository
     if not os.path.exists(docs_evid_dir):
         os.makedirs(docs_evid_dir, exist_ok=True)
     for f in os.listdir(evid_dir):
         shutil.copy2(os.path.join(evid_dir, f), os.path.join(docs_evid_dir, f))
-    print("Evidence images copied to repository docs/evidence/")
     
-    print("Building document XML with embedded screenshots...")
+    print("Building document XML with exact user font hierarchy (Cover 14/12, Headings 14, Topic 12, Body 11)...")
     doc_root = build_document(evid_dir)
     new_doc_xml = ET.tostring(doc_root, encoding="utf-8", xml_declaration=True)
     
-    # Read existing docx zip
     with open(repo_docx, "rb") as f:
         src_bytes = f.read()
     zin = zipfile.ZipFile(io.BytesIO(src_bytes), "r")
     
-    # 1. Update [Content_Types].xml
     ct_xml = zin.read("[Content_Types].xml").decode("utf-8")
     if 'Extension="png"' not in ct_xml:
         ct_xml = ct_xml.replace('</Types>', '<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>')
         
-    # 2. Update word/_rels/document.xml.rels
     rels_xml = zin.read("word/_rels/document.xml.rels").decode("utf-8")
     for code, (src_fname, zip_target, rid, doc_id) in EVIDENCE_MAP.items():
         if f'Id="{rid}"' not in rels_xml:
             rel_entry = f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{zip_target}"/>'
             rels_xml = rels_xml.replace('</Relationships>', f'{rel_entry}</Relationships>')
             
-    # Write new zip
     buf = io.BytesIO()
+    existing_targets = {f"word/{t[1]}" for t in EVIDENCE_MAP.values()}
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             if item.filename == "word/document.xml":
@@ -650,15 +682,15 @@ def main():
                 zout.writestr(item, ct_xml.encode("utf-8"))
             elif item.filename == "word/_rels/document.xml.rels":
                 zout.writestr(item, rels_xml.encode("utf-8"))
+            elif item.filename in existing_targets:
+                continue
             else:
                 zout.writestr(item, zin.read(item.filename))
                 
-        # Add media files
         for code, (src_fname, zip_target, rid, doc_id) in EVIDENCE_MAP.items():
             img_path = os.path.join(evid_dir, src_fname)
             with open(img_path, "rb") as im_f:
                 zout.writestr(f"word/{zip_target}", im_f.read())
-            print(f"Embedded word/{zip_target} for {code}")
             
     zin.close()
     
@@ -666,8 +698,40 @@ def main():
         f.write(buf.getvalue())
     print("Updated repository docx:", repo_docx)
     
+    shutil.copy2(repo_docx, repo_alt_docx)
+    print("Updated repository alt docx:", repo_alt_docx)
+    
     shutil.copy2(repo_docx, dl_docx)
     print("Updated Downloads docx:", dl_docx)
+    
+    shutil.copy2(repo_docx, dl_alt_docx)
+    print("Updated Downloads alt docx:", dl_alt_docx)
+    
+    # Rebuild distribution zip archive
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    zip_path = os.path.join(repo_root, "docs", "archives", "QuickDesk_Kelompok12_Week13.zip")
+    dl_zip_path = r"C:\Users\joech\Downloads\QuickDesk_Kelompok12_Week13.zip"
+    
+    EXCLUDE_DIRS = {".git", ".gemini", "node_modules", ".expo", ".next", "dist", "build", "__pycache__"}
+    EXCLUDE_EXTS = {".log", ".tmp"}
+    
+    os.makedirs(os.path.dirname(zip_path), exist_ok=True)
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for root, dirs, files in os.walk(repo_root):
+            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+            for file in files:
+                ext = os.path.splitext(file)[1].lower()
+                if ext in EXCLUDE_EXTS:
+                    continue
+                full_path = os.path.join(root, file)
+                rel_path = os.path.relpath(full_path, repo_root).replace("\\", "/")
+                if rel_path.startswith("docs/archives/"):
+                    continue
+                z.write(full_path, rel_path)
+                
+    shutil.copy2(zip_path, dl_zip_path)
+    print(f"Updated distribution zip: {zip_path} ({os.path.getsize(zip_path)} bytes)")
+    print(f"Updated Downloads zip: {dl_zip_path}")
 
 if __name__ == "__main__":
     main()
