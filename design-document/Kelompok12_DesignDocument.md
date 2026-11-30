@@ -104,14 +104,26 @@ Menyimpan seluruh data pelaporan kendala IT dan riwayat penanganannya.
 
 ## Section 4 — System Architecture
 
-QuickDesk menerapkan arsitektur *Client-Server Full-Stack* modern yang memisahkan lapisan antarmuka pengguna (*Frontend*) dengan lapisan logika bisnis (*Backend REST API*) dan penyimpanan (*Database*).
+QuickDesk menerapkan arsitektur *Client-Server Full-Stack* modern 3-Tier yang memisahkan antarmuka pengguna dual-client (*Web SPA & Mobile Native Client*) dengan lapisan logika bisnis (*Shared Backend REST API*), mesin kecerdasan buatan (*Dual-Layer AI Triage Engine*), dan lapisan penyimpanan relasional (*SQLite Database*).
 
 ![System Architecture Diagram](assets/quickdesk_architecture.png)
 
-1. **Web Frontend Client (React 18 + Vite):** Aplikasi satu halaman (SPA) berbasis React dengan routing deklaratif React Router. Token JWT disimpan di `localStorage` dan dikirimkan pada setiap pemanggilan API melalui header `Authorization: Bearer <token>`.
-2. **Backend REST API Server (Node.js + Express.js):** Layanan backend yang mendengarkan request pada port `3000`. Mengimplementasikan middleware CORS, parser JSON, validasi skema input, hashing bcrypt, serta verifikasi tanda tangan digital JWT.
-3. **Database Relasional (SQLite):** Penyimpanan lokal berkecepatan tinggi berbasis file (`quickdesk.db`), terbebas dari kebutuhan server database eksternal yang rumit sehingga sangat portabel dan konsisten.
-4. **Mobile Client (React Native + Expo):** Klien mobile yang dijadwalkan pada Week 12, menggunakan token AsyncStorage untuk berinteraksi dengan endpoint API backend yang sama.
+1. **Web Frontend Client (React 19 + Vite 6) — Aldrich Taqi Marvel (Web Lead):**
+   Aplikasi satu halaman (SPA) berbasis React 19 dengan routing deklaratif React Router DOM v7, sistem ikon Lucide React, dan antarmuka modern responsif. Token JWT disimpan secara aman di `localStorage` dan diinjeksi pada setiap *request* via header `Authorization: Bearer <token>`. Menyediakan antarmuka interaktif untuk pembuatan tiket dengan pratinjau saran AI, filter status tiket, modal rating CSAT (1–5 bintang), dan basis pengetahuan FAQ mandiri.
+
+2. **Mobile Client Cross-Platform (Expo SDK 54 + React Native) — Ivan Pratama (Mobile Lead):**
+   Aplikasi mobile native lintas platform (iOS & Android) yang telah diimplementasikan penuh pada UAS Capstone Week 13 menggunakan Expo Router v4 (file-based navigation), tipografi Google Fonts (*Plus Jakarta Sans*), dan sistem ikon Lucide React Native dengan paritas 100% terhadap versi web. Mendukung deteksi dinamis alamat IP server LAN (`Constants.expoConfig.hostUri`) serta persistensi token stateless menggunakan `AsyncStorage`.
+
+3. **Shared Backend REST API Server (Node.js LTS + Express 5) — Johannes Christian Tahun (Backend & Full-Stack Lead):**
+   Layanan RESTful API terpadu yang melayani kedua klien (Web dan Mobile) secara serempak pada port `3000`. Mengimplementasikan middleware CORS untuk komunikasi lintas platform, parser payload `express.json()`, autentikasi stateless berbasis JSON Web Token (JWT 8-jam), verifikasi hak akses berbasis peran (RBAC `requireAdmin`), pengacakan kata sandi satu arah dengan bcrypt (10 salt rounds), mesin penanganan CSAT feedback, serta kalkulator SLA & penugasan teknisi otomatis.
+
+4. **Dual-Layer AI Ticket Triage Engine — Darren Christian Rapang (AI & Database Lead):**
+   Mesin klasifikasi cerdas pada endpoint `POST /api/ai/triage` yang memproses teks tiket secara dual-layer:
+   - *Layer 1 (Heuristic Keyword NLP):* Pengenalan pola berbasis regex berkecepatan tinggi tanpa dependensi jaringan eksternal untuk penentuan kategori (*Hardware*, *Software*, *Network*, *Database*, *Account*), prioritas (*Low*, *Medium*, *High*, *Urgent*), dan SLA secara instan.
+   - *Layer 2 (Cloud LLM - Google Gemini API):* Analisis inferensi kontekstual mendalam untuk merangkum kendala teknis, merekomendasikan teknisi spesialis yang tepat, dan memberikan panduan penanganan awal.
+
+5. **Relational Database (SQLite via `better-sqlite3`) — Darren Christian Rapang (Database & AI Lead):**
+   Penyimpanan data lokal berkecepatan tinggi berbasis file (`quickdesk.db`), terbebas dari kebutuhan server database eksternal yang rumit sehingga sangat portabel dan konsisten. Menyimpan tabel relasional `users` dan `tickets` dengan relasi 1:N dan integritas referensial `ON DELETE CASCADE`, serta dilengkapi data awal (*seeding*) 10 skenario tiket komprehensif.
 
 ---
 
