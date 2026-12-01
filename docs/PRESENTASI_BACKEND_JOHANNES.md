@@ -4,6 +4,10 @@
 **Peran di Kelompok 12:** Backend & Full-Stack Lead
 **Proyek:** QuickDesk (Internal IT Helpdesk & Support Portal)
 **Mata Kuliah:** Web and Mobile Application Development (Semester 4, 2026, UPH)
+**GitHub Repository:** `https://github.com/Johanneschristiantahun/quickdesk-app`
+**Deployed Web App (Vercel):** `https://quickdesk-app.vercel.app/`
+**Deployed Backend API:** `https://scale-bony-penguin.abasthan.app` (`/api/health`)
+**YouTube Video (Unlisted):** `https://www.youtube.com/playlist?list=PLRIl9XuAQM6c`
 
 Dokumen ini disusun sebagai satu alur penjelasan utuh dari gambaran besar hingga detail baris kode aktual di repositori. Tujuannya agar bagian backend mudah dipahami sebagai satu sistem yang menyatu saat presentasi maupun ketika menjawab pertanyaan bedah kode dari dosen.
 
@@ -92,12 +96,14 @@ Isi konfigurasi yang dikelola oleh backend terdiri dari:
 Untuk menjaga keamanan repositori Git, file sensitif seperti `.env.local` dan `.env.production` didaftarkan pada `.gitignore`, sedangkan `.env.example` disediakan sebagai templat kosong bagi anggota tim lain.
 
 ### 3.3 Pengaturan Koneksi Klien Web dan Mobile ke Backend
-Agar backend dapat melayani kedua platform sekaligus tanpa konflik:
-1. **Web Client (Production Build di Port 3000):**
+Agar backend dapat melayani kedua platform sekaligus baik di lingkungan lokal maupun production online:
+1. **Production Online (Vercel + HTTPS API):**
+   Aplikasi web aktif secara publik di `https://quickdesk-app.vercel.app/`, dan terhubung ke backend REST API publik di `https://scale-bony-penguin.abasthan.app` (dapat dicek kesehatannya di `https://scale-bony-penguin.abasthan.app/api/health`).
+2. **Web Client (Production Build Lokal di Port 3000):**
    Hasil kompilasi frontend React (`npm run build` di folder `frontend/`) disalin ke folder `backend/public/`. Ketika server backend dijalankan pada `http://localhost:3000`, Express menyajikan langsung halaman web sekaligus menangani endpoint `/api/*` di origin yang sama.
-2. **Web Client (Mode Dev di Port 5173):**
+3. **Web Client (Mode Dev di Port 5173):**
    Saat pengembangan, `frontend/src/services/api.js` membaca `import.meta.env.VITE_API_URL || 'http://localhost:3000'`. Adanya middleware `app.use(cors())` memungkinkan port `5173` berkomunikasi lancar dengan port `3000`.
-3. **Mobile Client di HP Fisik (Expo Go):**
+4. **Mobile Client di HP Fisik (Expo Go):**
    HP fisik tidak bisa memanggil `http://localhost:3000` karena `localhost` di HP merujuk ke perangkat HP itu sendiri, bukan ke laptop server. Masalah ini diselesaikan melalui dua lapis konfigurasi:
    * File `mobile/.env` menyimpan `EXPO_PUBLIC_API_URL=http://192.168.0.109:3000` (IP Wi-Fi LAN laptop host).
    * File `mobile/config.js` memiliki fungsi `resolveApiUrl()`. Saat berjalan di perangkat native melalui Expo Go, kode membaca `Constants.expoConfig?.hostUri` (atau `debuggerHost` dari manifest Metro bundler), mengekstrak IP laptop secara otomatis (`hostUri.split(":")[0]`), lalu membentuk URL `http://<laptopIp>:3000`. Jika tidak ditemukan dan URL masih `localhost`, sistem otomatis jatuh ke `LAN_FALLBACK_URL` (`http://192.168.0.109:3000`).

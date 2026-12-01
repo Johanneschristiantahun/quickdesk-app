@@ -60,11 +60,12 @@ Klik ganda `scripts/TES_API_BACKEND.bat` atau jalankan lewat terminal:
 npm test
 ```
 
-## Target Deployment Online
+## Target & URL Deployment Aktif
 
-| Layer | Platform | Alamat Target |
+| Layer | Platform | Alamat Aktif |
 |---|---|---|
-| Database | Turso (Singapore) | `libsql://quickdesk-kelompok12.turso.io` |
-| Backend API | Render | `https://quickdesk-api.onrender.com` |
-| Web App | Vercel | `https://quickdesk-portal.vercel.app` |
+| Web App | Vercel | `https://quickdesk-app.vercel.app/` |
+| Backend API | HTTPS Production Endpoint | `https://scale-bony-penguin.abasthan.app` |
+| Database | SQLite (`backend/quickdesk.db`) | Terhubung langsung ke Backend API |
 | Mobile App | Expo Go | iOS & Android via QR / `EXPO_PUBLIC_API_URL` |
+| Video Demo | YouTube (Unlisted) | `https://www.youtube.com/playlist?list=PLRIl9XuAQM6c` |
