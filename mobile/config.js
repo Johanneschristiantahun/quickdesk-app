@@ -8,8 +8,13 @@ const LAN_FALLBACK_URL = "http://192.168.0.109:3000";
 const envUrl = process.env.EXPO_PUBLIC_API_URL || LAN_FALLBACK_URL;
 
 // [Penentu URL Backend API]
-// Mengembalikan alamat localhost di browser web, atau menggantinya dengan IP host Metro bundler / LAN saat berjalan di HP fisik.
+// Memprioritaskan URL publik dari EXPO_PUBLIC_API_URL bila tersedia, atau mendeteksi IP host Metro bundler saat mode lokal.
 const resolveApiUrl = () => {
+  const configuredEnv = process.env.EXPO_PUBLIC_API_URL;
+  if (configuredEnv && !configuredEnv.includes("localhost") && !configuredEnv.includes("127.0.0.1")) {
+    return configuredEnv.replace(/\/+$/, "");
+  }
+
   if (Platform.OS === "web") {
     return envUrl;
   }
